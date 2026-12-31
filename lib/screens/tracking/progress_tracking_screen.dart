@@ -26,54 +26,17 @@ class ProgressTrackingScreen extends StatelessWidget {
     return '0,0';
   }
 
-  void _showUpdateWeightDialog(BuildContext context, AppState state) {
-    final controller = TextEditingController(
-      text: state.profile.weightKg.toStringAsFixed(1),
-    );
-
-    showDialog(
+  Future<void> _showUpdateWeightDialog(
+    BuildContext context,
+    AppState state,
+  ) async {
+    final newWeight = await showDialog<double>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          title: const Text(
-            'Perbarui Berat Badan',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-          ),
-          content: TextField(
-            controller: controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Berat Badan Saat Ini (kg)',
-              hintText: 'Contoh: 61.5',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final val = double.tryParse(
-                  controller.text.replaceAll(',', '.').trim(),
-                );
-                if (val != null && val >= 30 && val <= 300) {
-                  state.updateCurrentWeight(val);
-                  Navigator.pop(dialogContext);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(100, 42),
-              ),
-              child: const Text('Simpan'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _UpdateWeightDialog(initialWeight: state.profile.weightKg),
     );
+    if (newWeight != null) {
+      await state.updateCurrentWeight(newWeight);
+    }
   }
 
   @override
@@ -547,4 +510,68 @@ class _WeightLineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WeightLineChartPainter oldDelegate) => true;
+}
+
+class _UpdateWeightDialog extends StatefulWidget {
+  final double initialWeight;
+
+  const _UpdateWeightDialog({required this.initialWeight});
+
+  @override
+  State<_UpdateWeightDialog> createState() => _UpdateWeightDialogState();
+}
+
+class _UpdateWeightDialogState extends State<_UpdateWeightDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.initialWeight.toStringAsFixed(1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: const Text(
+        'Perbarui Berat Badan',
+        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+      ),
+      content: TextField(
+        controller: _controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: const InputDecoration(
+          labelText: 'Berat Badan Saat Ini (kg)',
+          hintText: 'Contoh: 61,5',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final val = double.tryParse(
+              _controller.text.replaceAll(',', '.').trim(),
+            );
+            if (val != null && val >= 30 && val <= 300) {
+              Navigator.pop(context, val);
+            }
+          },
+          style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
+  }
 }
