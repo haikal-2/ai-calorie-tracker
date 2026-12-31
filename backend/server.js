@@ -21,6 +21,7 @@ const mealPlanRoutes = require("./routes/meal-plan.routes");
 const aiResultRoutes = require("./routes/ai-result.routes");
 const recommendationRoutes = require("./routes/recommendation.routes");
 const uploadRoutes = require("./routes/upload.routes");
+const legalRoutes = require("./routes/legal.routes");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -80,6 +81,18 @@ const heavyEndpointLimiter = rateLimit({
 });
 
 app.use("/api", generalLimiter);
+
+// HEALTH CHECK (for Cloud Run / Render / Koyeb)
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    status: "ok",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// PUBLIC LEGAL & ACCOUNT DELETION WEB PAGES
+app.use("/", legalRoutes);
 
 // ROOT
 app.get("/", (req, res) => {

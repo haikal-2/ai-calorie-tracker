@@ -2,9 +2,11 @@
   "name": "ai-calorie-tracker-backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "node --test firestore.test.js"
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 firestore.test.js",
+    "test:all": "node --test --test-concurrency=1 firestore.test.js server.test.js middleware/error.middleware.test.js middleware/upload.middleware.test.js utils/date-time.test.js services/user.service.admin.test.js services/food-log.service.test.js services/daily-summary.service.test.js services/daily-target.service.test.js services/water-log.service.test.js services/weight-history.service.test.js services/meal-plan.service.test.js services/ai-result.service.test.js services/recommendation.service.test.js services/account.service.test.js"
   },
   "keywords": [],
   "author": "",
