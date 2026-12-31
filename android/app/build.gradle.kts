@@ -24,7 +24,7 @@ val isReleaseBuildRequested = gradle.startParameter.taskNames.any {
 
 android {
     namespace = "app.project.kelompokkeren"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
