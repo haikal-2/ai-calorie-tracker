@@ -59,6 +59,47 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
     ),
   ];
 
+  Future<void> _confirmDeleteFood(AppState state, FoodItemModel food) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'Hapus Catatan Makanan',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Hapus "${food.name}" (${food.calories} kcal) dari jurnal?',
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.dangerRed,
+              minimumSize: const Size(100, 42),
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await state.deleteFood(food.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${food.name} dihapus dari Food Journal.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -154,7 +195,9 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const AddFoodManualScreen(),
+                            builder: (_) => AddFoodManualScreen(
+                              targetLocalDate: selectedIso,
+                            ),
                           ),
                         );
                       },
@@ -252,6 +295,7 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                     MaterialPageRoute(
                                       builder: (_) => AddFoodManualScreen(
                                         initialCategory: section.title,
+                                        targetLocalDate: selectedIso,
                                       ),
                                     ),
                                   );
@@ -304,6 +348,34 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Edit ${food.name}',
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => AddFoodManualScreen(
+                                              existingItem: food,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        size: 18,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Hapus ${food.name}',
+                                      onPressed: () =>
+                                          _confirmDeleteFood(state, food),
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 18,
+                                        color: AppColors.dangerRed,
                                       ),
                                     ),
                                   ],

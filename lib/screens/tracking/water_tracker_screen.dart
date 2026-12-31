@@ -262,16 +262,17 @@ class WaterTrackerScreen extends StatelessWidget {
                     else
                       ...state.todayWaterLogs.map((log) {
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '${log.time} • ${log.label}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.textSecondary,
+                              Expanded(
+                                child: Text(
+                                  '${log.time} • ${log.label}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -280,6 +281,26 @@ class WaterTrackerScreen extends StatelessWidget {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.waterBlue,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Hapus catatan air',
+                                onPressed: () async {
+                                  await state.deleteWater(log.id);
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Catatan +${log.amountMl} ml dihapus.',
+                                      ),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
+                                  color: AppColors.dangerRed,
                                 ),
                               ),
                             ],

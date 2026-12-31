@@ -6,10 +6,14 @@ import 'package:ai_calorie_tracker/models/food_item_model.dart';
 
 class AddFoodManualScreen extends StatefulWidget {
   final String initialCategory;
+  final FoodItemModel? existingItem;
+  final String? targetLocalDate;
 
   const AddFoodManualScreen({
     super.key,
     this.initialCategory = 'Makan Malam',
+    this.existingItem,
+    this.targetLocalDate,
   });
 
   @override
@@ -72,7 +76,18 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialCategory;
+    final existing = widget.existingItem;
+    if (existing != null) {
+      _selectedCategory = existing.mealCategory;
+      _nameController.text = existing.name;
+      _portionController.text = existing.portion;
+      _caloriesController.text = existing.calories.toString();
+      _proteinController.text = existing.protein.toString();
+      _carbsController.text = existing.carbs.toString();
+      _fatController.text = existing.fat.toString();
+    } else {
+      _selectedCategory = widget.initialCategory;
+    }
   }
 
   @override
@@ -99,33 +114,55 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
 
   void _saveFood() {
     if (_formKey.currentState!.validate()) {
-      final now = DateTime.now();
-      final timeStr =
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB';
-      final newFood = FoodItemModel(
-        id: now.millisecondsSinceEpoch.toString(),
-        name: _nameController.text.trim(),
-        portion: _portionController.text.trim().isEmpty
-            ? '1 porsi'
-            : _portionController.text.trim(),
-        calories: int.parse(_caloriesController.text.trim()),
-        protein: int.tryParse(_proteinController.text.trim()) ?? 0,
-        carbs: int.tryParse(_carbsController.text.trim()) ?? 0,
-        fat: int.tryParse(_fatController.text.trim()) ?? 0,
-        mealCategory: _selectedCategory,
-        time: timeStr,
-        localDate: AppState.formatIsoDate(now),
-      );
+      final state = AppStateScope.of(context);
+      final existing = widget.existingItem;
+      final portionText = _portionController.text.trim().isEmpty
+          ? '1 porsi'
+          : _portionController.text.trim();
 
-      AppStateScope.of(context).addFood(newFood);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${newFood.name} ditambahkan ke $_selectedCategory!'),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      if (existing != null) {
+        final updated = existing.copyWith(
+          name: _nameController.text.trim(),
+          portion: portionText,
+          calories: int.parse(_caloriesController.text.trim()),
+          protein: int.tryParse(_proteinController.text.trim()) ?? 0,
+          carbs: int.tryParse(_carbsController.text.trim()) ?? 0,
+          fat: int.tryParse(_fatController.text.trim()) ?? 0,
+          mealCategory: _selectedCategory,
+        );
+        state.updateFood(updated);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${updated.name} berhasil diperbarui!'),
+            backgroundColor: AppColors.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        final now = DateTime.now();
+        final timeStr =
+            '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB';
+        final newFood = FoodItemModel(
+          id: now.millisecondsSinceEpoch.toString(),
+          name: _nameController.text.trim(),
+          portion: portionText,
+          calories: int.parse(_caloriesController.text.trim()),
+          protein: int.tryParse(_proteinController.text.trim()) ?? 0,
+          carbs: int.tryParse(_carbsController.text.trim()) ?? 0,
+          fat: int.tryParse(_fatController.text.trim()) ?? 0,
+          mealCategory: _selectedCategory,
+          time: timeStr,
+          localDate: widget.targetLocalDate ?? AppState.formatIsoDate(now),
+        );
+        state.addFood(newFood);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${newFood.name} ditambahkan ke $_selectedCategory!'),
+            backgroundColor: AppColors.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
       Navigator.pop(context);
     }
   }
@@ -163,9 +200,11 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Text(
-                      'Tambah Makanan Manual',
-                      style: TextStyle(
+                    Text(
+                      widget.existingItem != null
+                          ? 'Edit Catatan Makanan'
+                          : 'Tambah Makanan Manual',
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -394,7 +433,11 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                 ElevatedButton.icon(
                   onPressed: _saveFood,
                   icon: const Icon(Icons.bookmark_added_outlined, size: 20),
-                  label: const Text('Simpan ke Food Journal'),
+                  label: Text(
+                    widget.existingItem != null
+                        ? 'Simpan Perubahan'
+                        : 'Simpan ke Food Journal',
+                  ),
                 ),
               ],
             ),

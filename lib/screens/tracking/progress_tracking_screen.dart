@@ -40,6 +40,51 @@ class ProgressTrackingScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDeleteWeight(
+    BuildContext context,
+    AppState state,
+    WeightLogEntry log,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'Hapus Catatan Berat',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Hapus catatan ${log.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg (${log.date})?',
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.dangerRed,
+              minimumSize: const Size(100, 42),
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await state.deleteWeightLog(log.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Catatan berat badan dihapus.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -379,6 +424,16 @@ class ProgressTrackingScreen extends StatelessWidget {
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.primary,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Hapus catatan berat',
+                              onPressed: () =>
+                                  _confirmDeleteWeight(context, state, log),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: AppColors.dangerRed,
                               ),
                             ),
                           ],
