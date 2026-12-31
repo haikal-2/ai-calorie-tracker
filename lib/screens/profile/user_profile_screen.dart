@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
+import 'package:ai_calorie_tracker/core/app_config.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/screens/auth/login_screen.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/weight_goal_screen.dart';
 import 'package:ai_calorie_tracker/screens/profile/edit_profile_screen.dart';
+import 'package:ai_calorie_tracker/services/api_client.dart';
 import 'package:ai_calorie_tracker/services/auth_service.dart';
+import 'package:ai_calorie_tracker/services/legal_launcher.dart';
 import 'package:ai_calorie_tracker/services/notification_service.dart';
 import 'package:ai_calorie_tracker/services/permission_service.dart';
 
@@ -17,6 +20,33 @@ class UserProfileScreen extends StatelessWidget {
       context: context,
       builder: (_) => const _ChangePasswordDialog(),
     );
+  }
+
+  Future<void> _showDeleteAccountDialog(BuildContext context) async {
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _DeleteAccountDialog(),
+    );
+    if (deleted == true && context.mounted) {
+      final state = AppStateScope.of(context);
+      await NotificationService.instance.cancelAllReminders();
+      await AuthService.instance.signOut();
+      await state.clearSession();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Akun dan seluruh data Anda telah dihapus permanen.'),
+          backgroundColor: AppColors.primary,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    }
   }
 
   Future<void> _handleReminderToggle(BuildContext context, AppState state) async {
@@ -548,6 +578,40 @@ class UserProfileScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const Divider(height: 18, color: AppColors.border),
+
+                  // Hapus Akun Permanen
+                  InkWell(
+                    onTap: () => _showDeleteAccountDialog(context),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_forever_outlined,
+                            size: 20,
+                            color: AppColors.dangerRed,
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Hapus Akun Permanen',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.dangerRed,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                            color: AppColors.dangerRed,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -769,6 +833,199 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                   ),
                 )
               : const Text('Simpan'),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _passwordController = TextEditingController();
+  bool _confirmed = false;
+  bool _isDeleting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleDelete() async {
+    if (!_confirmed) {
+      setState(() {
+        _error = 'Centang kotak konfirmasi terlebih dahulu.';
+      });
+      return;
+    }
+    if (!_formKey.currentState!.validate() || _isDeleting) return;
+
+    if (!AppConfig.isBackendConfigured) {
+      setState(() {
+        _error =
+            'Server produksi belum dikonfigurasi (API_BASE_URL). Gunakan halaman web Hapus Akun setelah server aktif.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isDeleting = true;
+      _error = null;
+    });
+
+    try {
+      await AuthService.instance.reauthenticateWithPassword(
+        _passwordController.text,
+      );
+      await ApiClient.instance.deleteAccount();
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Gagal menghapus akun. Periksa koneksi internet Anda.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isDeleting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+      ),
+      title: const Text(
+        'Hapus Akun Permanen',
+        style: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: AppColors.dangerRed,
+        ),
+      ),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Tindakan ini tidak dapat dibatalkan. Seluruh data berikut akan dihapus permanen:\n• Akun login (Firebase Auth)\n• Profil, jurnal makanan, catatan air, riwayat berat, meal plan, & rekomendasi\n• Foto makanan dan foto profil',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (_error != null) ...[
+                Text(
+                  _error!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.dangerRed,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              TextFormField(
+                controller: _passwordController,
+                enabled: !_isDeleting,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Masukkan Kata Sandi Saat Ini',
+                ),
+                validator: (val) {
+                  if (val == null || val.isEmpty) {
+                    return 'Kata sandi wajib diisi untuk konfirmasi';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Checkbox(
+                    value: _confirmed,
+                    activeColor: AppColors.dangerRed,
+                    onChanged: _isDeleting
+                        ? null
+                        : (v) => setState(() => _confirmed = v ?? false),
+                  ),
+                  const Expanded(
+                    child: Text(
+                      'Saya memahami semua data akun akan dihapus secara permanen.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _isDeleting
+                      ? null
+                      : () => LegalLauncher.openDeleteAccountWeb(context),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 34),
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                  label: const Text(
+                    'Info Hapus Akun via Web',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isDeleting ? null : () => Navigator.pop(context, false),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: _isDeleting ? null : _handleDelete,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.dangerRed,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(120, 42),
+          ),
+          child: _isDeleting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Hapus Akun'),
         ),
       ],
     );
