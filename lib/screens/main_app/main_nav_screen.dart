@@ -121,6 +121,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
       DashboardScreen(
         onOpenJournal: () => _changeTab(1),
         onOpenScan: _openAiScan,
+        onOpenProgress: () => _changeTab(2),
       ),
       const FoodJournalScreen(),
       const ProgressTrackingScreen(),

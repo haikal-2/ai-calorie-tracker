@@ -12,11 +12,13 @@ import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 class DashboardScreen extends StatelessWidget {
   final VoidCallback onOpenJournal;
   final VoidCallback onOpenScan;
+  final VoidCallback? onOpenProgress;
 
   const DashboardScreen({
     super.key,
     required this.onOpenJournal,
     required this.onOpenScan,
+    this.onOpenProgress,
   });
 
   String _getFormattedDate() {
@@ -486,12 +488,16 @@ class DashboardScreen extends StatelessWidget {
             // Kartu Perkembangan Berat Badan (Tappable ke Progress Tracking)
             InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ProgressTrackingScreen(),
-                  ),
-                );
+                if (onOpenProgress != null) {
+                  onOpenProgress!();
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ProgressTrackingScreen(),
+                    ),
+                  );
+                }
               },
               borderRadius: BorderRadius.circular(16),
               child: Container(
