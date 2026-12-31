@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/core/input_validators.dart';
 import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 
 class ProgressTrackingScreen extends StatelessWidget {
@@ -522,6 +523,7 @@ class _UpdateWeightDialog extends StatefulWidget {
 }
 
 class _UpdateWeightDialogState extends State<_UpdateWeightDialog> {
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
 
   @override
@@ -538,6 +540,13 @@ class _UpdateWeightDialogState extends State<_UpdateWeightDialog> {
     super.dispose();
   }
 
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      final val = InputValidators.parseDecimal(_controller.text)!;
+      Navigator.pop(context, val);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -546,12 +555,17 @@ class _UpdateWeightDialogState extends State<_UpdateWeightDialog> {
         'Perbarui Berat Badan',
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
       ),
-      content: TextField(
-        controller: _controller,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: const InputDecoration(
-          labelText: 'Berat Badan Saat Ini (kg)',
-          hintText: 'Contoh: 61,5',
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Berat Badan Saat Ini (kg)',
+            hintText: 'Contoh: 61,5',
+          ),
+          validator: InputValidators.validateWeightKg,
+          onFieldSubmitted: (_) => _submit(),
         ),
       ),
       actions: [
@@ -560,14 +574,7 @@ class _UpdateWeightDialogState extends State<_UpdateWeightDialog> {
           child: const Text('Batal'),
         ),
         ElevatedButton(
-          onPressed: () {
-            final val = double.tryParse(
-              _controller.text.replaceAll(',', '.').trim(),
-            );
-            if (val != null && val >= 30 && val <= 300) {
-              Navigator.pop(context, val);
-            }
-          },
+          onPressed: _submit,
           style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
           child: const Text('Simpan'),
         ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_config.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/core/input_validators.dart';
 import 'package:ai_calorie_tracker/services/api_client.dart';
 import 'package:ai_calorie_tracker/services/auth_service.dart';
 import 'package:ai_calorie_tracker/services/permission_service.dart';
@@ -508,13 +509,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decimal: true,
                             ),
                             decoration: const InputDecoration(hintText: '162'),
-                            validator: (value) {
-                              final h = double.tryParse(value ?? '');
-                              if (h == null || h < 100 || h > 250) {
-                                return '100–250 cm';
-                              }
-                              return null;
-                            },
+                            validator: InputValidators.validateHeightCm,
                           ),
                         ],
                       ),
@@ -539,13 +534,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decimal: true,
                             ),
                             decoration: const InputDecoration(hintText: '62'),
-                            validator: (value) {
-                              final w = double.tryParse(value ?? '');
-                              if (w == null || w < 30 || w > 300) {
-                                return '30–300 kg';
-                              }
-                              return null;
-                            },
+                            validator: InputValidators.validateWeightKg,
                           ),
                         ],
                       ),

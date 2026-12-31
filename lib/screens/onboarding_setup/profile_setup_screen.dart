@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
+import 'package:ai_calorie_tracker/core/input_validators.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/widgets/setup_header.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/calorie_calculation_screen.dart';
@@ -69,8 +70,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         email: widget.email,
         age: int.parse(_ageController.text.trim()),
         gender: _selectedGender,
-        heightCm: double.parse(_heightController.text.trim()),
-        weightKg: double.parse(_weightController.text.trim()),
+        heightCm: InputValidators.parseDecimal(_heightController.text)!,
+        weightKg: InputValidators.parseDecimal(_weightController.text)!,
         activityLevel: _selectedActivity,
       );
 
@@ -270,13 +271,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               decimal: true,
                             ),
                             decoration: const InputDecoration(hintText: '162'),
-                            validator: (value) {
-                              final h = double.tryParse(value ?? '');
-                              if (h == null || h < 100 || h > 250) {
-                                return '100–250 cm';
-                              }
-                              return null;
-                            },
+                            validator: InputValidators.validateHeightCm,
                           ),
                         ],
                       ),
@@ -301,13 +296,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               decimal: true,
                             ),
                             decoration: const InputDecoration(hintText: '62'),
-                            validator: (value) {
-                              final w = double.tryParse(value ?? '');
-                              if (w == null || w < 30 || w > 300) {
-                                return '30–300 kg';
-                              }
-                              return null;
-                            },
+                            validator: InputValidators.validateWeightKg,
                           ),
                         ],
                       ),

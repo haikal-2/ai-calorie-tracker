@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/core/input_validators.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/widgets/setup_header.dart';
 import 'package:ai_calorie_tracker/screens/main_app/main_nav_screen.dart';
@@ -301,17 +302,8 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                               vertical: 10,
                                             ),
                                           ),
-                                          validator: (value) {
-                                            final target = double.tryParse(
-                                              value ?? '',
-                                            );
-                                            if (target == null ||
-                                                target < 30 ||
-                                                target > 300) {
-                                              return '30–300 kg';
-                                            }
-                                            return null;
-                                          },
+                                          validator:
+                                              InputValidators.validateWeightKg,
                                         ),
                                       ],
                                     ),

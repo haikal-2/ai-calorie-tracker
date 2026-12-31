@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/core/input_validators.dart';
 import 'package:ai_calorie_tracker/models/food_item_model.dart';
 
 class AddFoodManualScreen extends StatefulWidget {
@@ -98,8 +99,11 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
 
   void _saveFood() {
     if (_formKey.currentState!.validate()) {
+      final now = DateTime.now();
+      final timeStr =
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB';
       final newFood = FoodItemModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: now.millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         portion: _portionController.text.trim().isEmpty
             ? '1 porsi'
@@ -109,7 +113,8 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
         carbs: int.tryParse(_carbsController.text.trim()) ?? 0,
         fat: int.tryParse(_fatController.text.trim()) ?? 0,
         mealCategory: _selectedCategory,
-        time: 'Baru saja',
+        time: timeStr,
+        localDate: AppState.formatIsoDate(now),
       );
 
       AppStateScope.of(context).addFood(newFood);
@@ -334,13 +339,7 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                               color: AppColors.carbsOrange,
                             ),
                             decoration: const InputDecoration(hintText: '55'),
-                            validator: (value) {
-                              final cal = int.tryParse(value ?? '');
-                              if (cal == null || cal <= 0) {
-                                return 'Wajib > 0';
-                              }
-                              return null;
-                            },
+                            validator: InputValidators.validateCalories,
                           ),
                         ],
                       ),
@@ -438,6 +437,7 @@ class _NutrientInput extends StatelessWidget {
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
           decoration: InputDecoration(hintText: hint),
+          validator: InputValidators.validateOptionalMacro,
         ),
       ],
     );
