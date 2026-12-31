@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/screens/auth/login_screen.dart';
 import 'package:ai_calorie_tracker/screens/main_app/dashboard_screen.dart';
 import 'package:ai_calorie_tracker/screens/main_app/food_journal_screen.dart';
 import 'package:ai_calorie_tracker/screens/main_app/ai_scan_screen.dart';
 import 'package:ai_calorie_tracker/screens/tracking/progress_tracking_screen.dart';
 import 'package:ai_calorie_tracker/screens/profile/user_profile_screen.dart';
+import 'package:ai_calorie_tracker/services/auth_service.dart';
 
 class MainNavScreen extends StatefulWidget {
   const MainNavScreen({super.key});
@@ -16,6 +18,8 @@ class MainNavScreen extends StatefulWidget {
 
 class _MainNavScreenState extends State<MainNavScreen> {
   int _selectedIndex = 0;
+  bool _sessionDialogOpen = false;
+  AppState? _observedState;
 
   @override
   void initState() {
@@ -25,6 +29,77 @@ class _MainNavScreenState extends State<MainNavScreen> {
         AppStateScope.of(context).syncFromBackend();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final currentState = AppStateScope.of(context);
+    if (_observedState != currentState) {
+      _observedState?.removeListener(_onAppStateChanged);
+      _observedState = currentState;
+      _observedState?.addListener(_onAppStateChanged);
+    }
+    if (currentState.sessionExpired && !_sessionDialogOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showSessionExpiredDialog();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _observedState?.removeListener(_onAppStateChanged);
+    super.dispose();
+  }
+
+  void _onAppStateChanged() {
+    if (!mounted) return;
+    if ((_observedState?.sessionExpired ?? false) && !_sessionDialogOpen) {
+      _showSessionExpiredDialog();
+    }
+  }
+
+  Future<void> _showSessionExpiredDialog() async {
+    if (_sessionDialogOpen || !mounted) return;
+    _sessionDialogOpen = true;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: const Text(
+            'Sesi Berakhir',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
+          content: const Text(
+            'Sesi login Anda telah kedaluwarsa. Silakan masuk kembali untuk menjaga keamanan akun.',
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                final state = AppStateScope.of(context);
+                await AuthService.instance.signOut();
+                await state.clearSession();
+                if (!mounted) return;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
+                );
+              },
+              child: const Text('Masuk Kembali'),
+            ),
+          ],
+        );
+      },
+    );
+    _sessionDialogOpen = false;
   }
 
   void _changeTab(int index) {

@@ -5,6 +5,7 @@ import 'package:ai_calorie_tracker/models/food_item_model.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/screens/main_app/add_food_manual_screen.dart';
 import 'package:ai_calorie_tracker/screens/main_app/ai_scan_screen.dart';
+import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 
 class FoodJournalScreen extends StatelessWidget {
   const FoodJournalScreen({super.key});
@@ -47,11 +48,15 @@ class FoodJournalScreen extends StatelessWidget {
     ];
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: RefreshIndicator(
+        onRefresh: () => state.syncFromBackend(),
+        color: AppColors.primary,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Header Judul & Kalori Harian
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -94,7 +99,8 @@ class FoodJournalScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            const SyncStatusBanner(),
 
             // Dua Tombol Aksi (Foto AI & + Tambah Manual)
             Row(
@@ -288,6 +294,7 @@ class FoodJournalScreen extends StatelessWidget {
             }),
           ],
         ),
+      ),
       ),
     );
   }

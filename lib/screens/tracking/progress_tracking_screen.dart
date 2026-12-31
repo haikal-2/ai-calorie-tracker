@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 
 class ProgressTrackingScreen extends StatelessWidget {
   const ProgressTrackingScreen({super.key});
@@ -78,11 +79,15 @@ class ProgressTrackingScreen extends StatelessWidget {
         .toList();
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: RefreshIndicator(
+        onRefresh: () => state.syncFromBackend(),
+        color: AppColors.primary,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -128,7 +133,8 @@ class ProgressTrackingScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            const SyncStatusBanner(),
 
             // 3 Kartu Stat Berat (Berat Awal, Saat Ini, Target)
             Row(
@@ -249,13 +255,28 @@ class ProgressTrackingScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  SizedBox(
-                    height: 110,
-                    width: double.infinity,
-                    child: CustomPaint(
-                      painter: _WeightLineChartPainter(weights: chartWeights),
+                  if (chartWeights.isEmpty)
+                    const SizedBox(
+                      height: 80,
+                      child: Center(
+                        child: Text(
+                          'Belum ada data grafik berat badan. Tekan "+ Perbarui Berat" untuk mulai mencatat.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      height: 110,
+                      width: double.infinity,
+                      child: CustomPaint(
+                        painter: _WeightLineChartPainter(weights: chartWeights),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -299,51 +320,64 @@ class ProgressTrackingScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   const Divider(height: 1, color: AppColors.border),
                   const SizedBox(height: 12),
-                  ...state.weightLogs.map((log) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  log.date,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  log.note,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            '${log.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ],
+                  if (state.weightLogs.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        'Belum ada riwayat pembaruan berat badan.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    );
-                  }),
+                    )
+                  else
+                    ...state.weightLogs.map((log) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    log.date,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    log.note,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              '${log.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
                 ],
               ),
             ),
           ],
         ),
+      ),
       ),
     );
   }

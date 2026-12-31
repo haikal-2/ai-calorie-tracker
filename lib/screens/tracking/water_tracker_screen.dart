@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
+import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 
 class WaterTrackerScreen extends StatelessWidget {
   const WaterTrackerScreen({super.key});
@@ -15,11 +16,15 @@ class WaterTrackerScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: RefreshIndicator(
+          onRefresh: () => state.syncFromBackend(),
+          color: AppColors.waterBlue,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // Header
               Row(
                 children: [
@@ -65,7 +70,8 @@ class WaterTrackerScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
+              const SyncStatusBanner(),
 
               // Kartu Biru Progres Air Minum & 8 Ikon Gelas
               Container(
@@ -242,37 +248,50 @@ class WaterTrackerScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     const Divider(height: 1, color: AppColors.border),
                     const SizedBox(height: 12),
-                    ...state.waterLogs.map((log) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '${log.time} • ${log.label}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            Text(
-                              '+${log.amountMl} ml',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.waterBlue,
-                              ),
-                            ),
-                          ],
+                    if (state.todayWaterLogs.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          'Belum ada catatan minum hari ini. Tekan +250 ml atau +500 ml untuk mulai mencatat.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      );
-                    }),
+                      )
+                    else
+                      ...state.todayWaterLogs.map((log) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${log.time} • ${log.label}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              Text(
+                                '+${log.amountMl} ml',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.waterBlue,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                   ],
                 ),
               ),
             ],
           ),
+        ),
         ),
       ),
     );

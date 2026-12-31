@@ -7,6 +7,7 @@ import 'package:ai_calorie_tracker/screens/tracking/water_tracker_screen.dart';
 import 'package:ai_calorie_tracker/screens/tracking/food_recommendation_screen.dart';
 import 'package:ai_calorie_tracker/screens/tracking/meal_planner_screen.dart';
 import 'package:ai_calorie_tracker/screens/tracking/progress_tracking_screen.dart';
+import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 
 class DashboardScreen extends StatelessWidget {
   final VoidCallback onOpenJournal;
@@ -41,12 +42,16 @@ class DashboardScreen extends StatelessWidget {
         : '+${weightDiff.toStringAsFixed(1).replaceAll('.', ',')} kg';
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Profil, Tanggal & Tombol Riwayat
+      child: RefreshIndicator(
+        onRefresh: () => state.syncFromBackend(),
+        color: AppColors.primary,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Profil, Tanggal & Tombol Riwayat
             Row(
               children: [
                 CircleAvatar(
@@ -121,7 +126,8 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            const SyncStatusBanner(),
 
             // Kartu Utama Sisa Kalori & Makro Nutrisi
             Container(
@@ -573,6 +579,7 @@ class DashboardScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
