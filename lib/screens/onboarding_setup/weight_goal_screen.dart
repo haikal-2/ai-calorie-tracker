@@ -35,17 +35,18 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
     super.dispose();
   }
 
-  void _finishSetup() {
+  Future<void> _finishSetup() async {
     if (_formKey.currentState!.validate()) {
       widget.profile.targetWeightKg = double.parse(
-        _targetWeightController.text.trim(),
+        _targetWeightController.text.replaceAll(',', '.').trim(),
       );
-      AppStateScope.of(context).updateProfile(widget.profile);
+      await AppStateScope.of(context).updateProfile(widget.profile);
 
+      if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainNavScreen()),
-            (route) => false,
+        (route) => false,
       );
     }
   }

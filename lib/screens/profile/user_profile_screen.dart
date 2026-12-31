@@ -41,7 +41,9 @@ class UserProfileScreen extends StatelessWidget {
             ElevatedButton(
               onPressed: () async {
                 Navigator.pop(dialogContext);
+                final state = AppStateScope.of(context);
                 await AuthService.instance.signOut();
+                await state.clearSession();
                 if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
+import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/screens/main_app/dashboard_screen.dart';
 import 'package:ai_calorie_tracker/screens/main_app/food_journal_screen.dart';
 import 'package:ai_calorie_tracker/screens/main_app/ai_scan_screen.dart';
@@ -15,6 +16,16 @@ class MainNavScreen extends StatefulWidget {
 
 class _MainNavScreenState extends State<MainNavScreen> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        AppStateScope.of(context).syncFromBackend();
+      }
+    });
+  }
 
   void _changeTab(int index) {
     setState(() {
