@@ -27,6 +27,8 @@ class AICalorieTrackerApp extends StatelessWidget {
         title: 'AI Calorie Tracker',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system,
         builder: (context, child) {
           final isDark = Theme.of(context).brightness == Brightness.dark;
           return AnnotatedRegion<SystemUiOverlayStyle>(
