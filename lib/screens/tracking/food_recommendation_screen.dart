@@ -3,6 +3,7 @@ import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/models/food_item_model.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
+import 'package:ai_calorie_tracker/services/api_client.dart';
 
 class FoodRecommendationScreen extends StatefulWidget {
   const FoodRecommendationScreen({super.key});
@@ -14,6 +15,8 @@ class FoodRecommendationScreen extends StatefulWidget {
 
 class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
   String _selectedFilter = 'Semua';
+  bool _isGenerating = false;
+  String? _error;
 
   final List<String> _filters = const [
     'Semua',
@@ -21,68 +24,66 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
     'Rendah Kalori',
   ];
 
-  final List<_RecommendedDish> _dishes = const [
-    _RecommendedDish(
-      tag: 'Cocok untuk Makan Malam',
-      name: 'Gado-gado Sayur & Telur Rebus',
-      portion: '1 piring (280 g)',
-      calories: 320,
-      protein: 18,
-      carbs: 28,
-      fat: 14,
-      note: 'Kaya serat sayuran segar.',
-      defaultMealCategory: 'Makan Malam',
-      filterGroup: 'Rendah Kalori',
-      icon: Icons.eco_rounded,
-    ),
-    _RecommendedDish(
-      tag: 'Tinggi Protein',
-      name: 'Ayam Geprek Dada & Sayur Lalap',
-      portion: '1 porsi (220 g)',
-      calories: 380,
-      protein: 34,
-      carbs: 24,
-      fat: 12,
-      note: 'Pilihan tepat penuhi target protein.',
-      defaultMealCategory: 'Makan Siang',
-      filterGroup: 'Tinggi Protein',
-      icon: Icons.kebab_dining_rounded,
-    ),
-    _RecommendedDish(
-      tag: 'Menu Sarapan Favorit',
-      name: 'Nasi Goreng Kampung & Telur',
-      portion: '1 piring (250 g)',
-      calories: 480,
-      protein: 15,
-      carbs: 58,
-      fat: 18,
-      note: 'Energi seimbang untuk pagi hari.',
-      defaultMealCategory: 'Sarapan',
-      filterGroup: 'Semua',
-      icon: Icons.rice_bowl_rounded,
-    ),
-  ];
+  Future<void> _generateRecommendations() async {
+    if (_isGenerating) return;
+    final state = AppStateScope.of(context);
+    setState(() {
+      _isGenerating = true;
+      _error = null;
+    });
 
-  void _addDishToJournal(BuildContext context, _RecommendedDish dish) {
+    try {
+      final raw = await ApiClient.instance.generateRecommendations(
+        remainingCalories: state.remainingCalories,
+      );
+      final items = raw.map(FoodRecommendationItem.fromJson).toList();
+      await state.setRecommendations(items);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Gagal membuat rekomendasi makanan AI. Periksa koneksi Anda.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isGenerating = false);
+      }
+    }
+  }
+
+  Future<void> _addDishToJournal(FoodRecommendationItem dish) async {
+    final now = DateTime.now();
+    final hour = now.hour;
+    final mealCategory = hour < 10
+        ? 'Sarapan'
+        : hour < 15
+        ? 'Makan Siang'
+        : hour < 21
+        ? 'Makan Malam'
+        : 'Camilan';
+
     final item = FoodItemModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: dish.name,
-      portion: dish.portion,
+      id: 'rec_${now.millisecondsSinceEpoch}',
+      name: dish.foodName,
+      portion: '1 porsi',
       calories: dish.calories,
       protein: dish.protein,
       carbs: dish.carbs,
       fat: dish.fat,
-      mealCategory: dish.defaultMealCategory,
-      time: 'Rekomendasi AI',
+      mealCategory: mealCategory,
+      time:
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB',
+      localDate: AppState.formatIsoDate(now),
     );
 
-    AppStateScope.of(context).addFood(item);
+    await AppStateScope.of(context).addFood(item);
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          '${dish.name} ditambahkan ke ${dish.defaultMealCategory}!',
-        ),
+        content: Text('${dish.foodName} ditambahkan ke $mealCategory!'),
         backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
       ),
@@ -96,9 +97,12 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
       state.remainingCalories,
     );
 
-    final List<_RecommendedDish> filteredDishes = _selectedFilter == 'Semua'
-        ? _dishes
-        : _dishes.where((d) => d.filterGroup == _selectedFilter).toList();
+    final List<FoodRecommendationItem> filteredDishes =
+        state.recommendations.where((d) {
+          if (_selectedFilter == 'Tinggi Protein') return d.protein >= 20;
+          if (_selectedFilter == 'Rendah Kalori') return d.calories <= 400;
+          return true;
+        }).toList();
 
     return Scaffold(
       body: SafeArea(
@@ -107,34 +111,27 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_rounded,
-                        size: 19,
-                        color: AppColors.textPrimary,
-                      ),
+                  IconButton(
+                    tooltip: 'Kembali',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textPrimary,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.border),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Rekomendasi Makanan',
+                          'Rekomendasi Makanan AI',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -155,9 +152,45 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // Filter Chips
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                onPressed: _isGenerating ? null : _generateRecommendations,
+                icon: _isGenerating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.auto_awesome_rounded, size: 19),
+                label: Text(
+                  _isGenerating
+                      ? 'Menyusun Rekomendasi AI...'
+                      : 'Buat Rekomendasi Sesuai Sisa Kalori',
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.dangerLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.dangerRed,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -169,9 +202,7 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                         label: Text(filter),
                         selected: isSelected,
                         onSelected: (_) {
-                          setState(() {
-                            _selectedFilter = filter;
-                          });
+                          setState(() => _selectedFilter = filter);
                         },
                         selectedColor: AppColors.primary,
                         backgroundColor: AppColors.surface,
@@ -196,152 +227,134 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Kartu Daftar Rekomendasi Makanan
-              ...filteredDishes.map((dish) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Ilustrasi Banner Atas Kartu
-                        Container(
-                          height: 125,
-                          width: double.infinity,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(17),
-                            ),
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 56,
-                              height: 56,
-                              decoration: const BoxDecoration(
-                                color: AppColors.surface,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                dish.icon,
-                                size: 30,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
+              if (filteredDishes.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.restaurant_menu_rounded,
+                        size: 40,
+                        color: AppColors.textSecondary,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'Belum ada rekomendasi makanan',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
                         ),
-
-                        // Detail Hidangan
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Tekan tombol di atas untuk membuat rekomendasi makanan personal dari AI sesuai sisa kalori harian Anda.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ...filteredDishes.map((dish) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    dish.tag,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  dish.foodName,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.carbsLight,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      '${dish.calories} kcal',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.carbsOrange,
-                                      ),
-                                    ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.carbsLight,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '${dish.calories} kcal',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.carbsOrange,
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                dish.name,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'Protein ${dish.protein} g • Karbo ${dish.carbs} g • Lemak ${dish.fat} g • ${dish.note}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  height: 1.4,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 14),
-                              OutlinedButton(
-                                onPressed: () =>
-                                    _addDishToJournal(context, dish),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(double.infinity, 44),
-                                ),
-                                child: const Text('Tambah ke Food Journal'),
                               ),
                             ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(
+                            dish.description,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Protein ${dish.protein} g • Karbo ${dish.carbs} g • Lemak ${dish.fat} g',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            dish.reason,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () => _addDishToJournal(dish),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 44),
+                            ),
+                            child: const Text('Tambah ke Food Journal'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-class _RecommendedDish {
-  final String tag;
-  final String name;
-  final String portion;
-  final int calories;
-  final int protein;
-  final int carbs;
-  final int fat;
-  final String note;
-  final String defaultMealCategory;
-  final String filterGroup;
-  final IconData icon;
-
-  const _RecommendedDish({
-    required this.tag,
-    required this.name,
-    required this.portion,
-    required this.calories,
-    required this.protein,
-    required this.carbs,
-    required this.fat,
-    required this.note,
-    required this.defaultMealCategory,
-    required this.filterGroup,
-    required this.icon,
-  });
 }

@@ -1,11 +1,17 @@
+import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/models/food_item_model.dart';
+import 'package:ai_calorie_tracker/services/api_client.dart';
 
 class CalorieEstimationScreen extends StatefulWidget {
+  final String? resultId;
+  final String? imageUrl;
+  final Uint8List? previewBytes;
   final String foodName;
   final String basePortionLabel;
+  final double baseServingSize;
   final int baseCalories;
   final int baseProtein;
   final int baseCarbs;
@@ -13,8 +19,12 @@ class CalorieEstimationScreen extends StatefulWidget {
 
   const CalorieEstimationScreen({
     super.key,
+    this.resultId,
+    this.imageUrl,
+    this.previewBytes,
     required this.foodName,
     required this.basePortionLabel,
+    this.baseServingSize = 150,
     required this.baseCalories,
     required this.baseProtein,
     required this.baseCarbs,
@@ -28,7 +38,9 @@ class CalorieEstimationScreen extends StatefulWidget {
 
 class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
   double _portionMultiplier = 1.0;
-  String _selectedCategory = 'Makan Malam';
+  String _selectedCategory = 'Makan Siang';
+  late String _foodName;
+  bool _isSaving = false;
 
   final List<String> _categories = const [
     'Sarapan',
@@ -36,6 +48,22 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
     'Makan Malam',
     'Camilan',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _foodName = widget.foodName;
+    final hour = DateTime.now().hour;
+    if (hour < 10) {
+      _selectedCategory = 'Sarapan';
+    } else if (hour < 15) {
+      _selectedCategory = 'Makan Siang';
+    } else if (hour < 21) {
+      _selectedCategory = 'Makan Malam';
+    } else {
+      _selectedCategory = 'Camilan';
+    }
+  }
 
   void _updatePortion(double delta) {
     setState(() {
@@ -46,40 +74,113 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
     });
   }
 
-  void _saveToJournal() {
-    final int totalCalories = (widget.baseCalories * _portionMultiplier)
-        .round();
+  Future<void> _showCorrectionDialog() async {
+    final corrected = await showDialog<String>(
+      context: context,
+      builder: (_) => _TextInputDialog(
+        title: 'Koreksi Nama Makanan',
+        label: 'Nama Makanan yang Benar',
+        initialValue: _foodName,
+        submitLabel: 'Simpan Koreksi',
+      ),
+    );
+
+    if (corrected == null || corrected.trim().isEmpty || !mounted) return;
+    final cleanName = corrected.trim();
+    setState(() => _foodName = cleanName);
+
+    if (widget.resultId != null && widget.resultId!.isNotEmpty) {
+      try {
+        await ApiClient.instance.updateAiResult(widget.resultId!, {
+          'correctedFood': cleanName,
+          'finalFood': cleanName,
+        });
+      } catch (_) {
+        // Disimpan lokal pada item jurnal meski koreksi server gagal.
+      }
+    }
+  }
+
+  Future<void> _showReportDialog() async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _TextInputDialog(
+        title: 'Laporkan Hasil AI',
+        label: 'Jelaskan masalah (mis. salah kenali makanan / konten tidak pantas)',
+        initialValue: '',
+        submitLabel: 'Kirim Laporan',
+      ),
+    );
+
+    if (reason == null || reason.trim().isEmpty || !mounted) return;
+
+    if (widget.resultId != null && widget.resultId!.isNotEmpty) {
+      try {
+        await ApiClient.instance.reportAiResult(widget.resultId!, reason.trim());
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Terima kasih! Laporan hasil AI telah dikirim.'),
+            backgroundColor: AppColors.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } on ApiException catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.message),
+            backgroundColor: AppColors.dangerRed,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _saveToJournal() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+
+    final int totalCalories = (widget.baseCalories * _portionMultiplier).round();
     final int totalProtein = (widget.baseProtein * _portionMultiplier).round();
     final int totalCarbs = (widget.baseCarbs * _portionMultiplier).round();
     final int totalFat = (widget.baseFat * _portionMultiplier).round();
+    final double serving = widget.baseServingSize * _portionMultiplier;
+
+    final now = DateTime.now();
+    final timeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB';
 
     final item = FoodItemModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: widget.foodName,
+      id: 'ai_${now.millisecondsSinceEpoch}',
+      name: _foodName,
       portion:
-      '${_portionMultiplier.toStringAsFixed(1)}x ${widget.basePortionLabel}',
+          '${_portionMultiplier.toStringAsFixed(1)}x ${widget.basePortionLabel}',
+      servingSize: serving,
       calories: totalCalories,
       protein: totalProtein,
       carbs: totalCarbs,
       fat: totalFat,
       mealCategory: _selectedCategory,
-      time: 'AI Scan',
+      time: timeStr,
+      localDate: AppState.formatIsoDate(now),
       isAiDetected: true,
     );
 
-    AppStateScope.of(context).addFood(item);
+    await AppStateScope.of(context).addFood(item);
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${widget.foodName} ($totalCalories kcal) disimpan ke $_selectedCategory!',
+          '$_foodName ($totalCalories kcal) disimpan ke $_selectedCategory!',
         ),
         backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
 
-    // Kembali ke halaman utama (Dashboard / Journal)
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -97,86 +198,70 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_rounded,
-                        size: 19,
+                  IconButton(
+                    tooltip: 'Kembali',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textPrimary,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Estimasi Kalori AI',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Estimasi Kalori AI',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                  IconButton(
+                    tooltip: 'Laporkan hasil AI',
+                    onPressed: _showReportDialog,
+                    icon: const Icon(
+                      Icons.flag_outlined,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-
-              // Banner Pratinjau Foto Makanan
               Container(
-                height: 150,
+                height: 170,
                 width: double.infinity,
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.primaryBorder),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 58,
-                      height: 58,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
+                child: widget.previewBytes != null
+                    ? Image.memory(widget.previewBytes!, fit: BoxFit.cover)
+                    : (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
+                    ? Image.network(widget.imageUrl!, fit: BoxFit.cover)
+                    : const Center(
+                        child: Icon(
+                          Icons.dinner_dining_rounded,
+                          size: 42,
+                          color: AppColors.primary,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.dinner_dining_rounded,
-                        size: 32,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Foto Hidangan Teranalisis',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
               ),
               const SizedBox(height: 16),
-
-              // Nama Makanan & Badge Terdeteksi AI
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Text(
-                      widget.foodName,
+                      _foodName,
                       style: const TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
@@ -185,27 +270,13 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Terdeteksi AI',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
+                  TextButton.icon(
+                    onPressed: _showCorrectionDialog,
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: const Text('Koreksi'),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
               Text(
                 'Estimasi ukuran porsi: ${widget.basePortionLabel}',
                 style: const TextStyle(
@@ -214,8 +285,6 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Kartu Sesuaikan Jumlah Porsi (- 1.0 +)
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -248,12 +317,17 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                         ],
                       ),
                     ),
-                    _CircleStepButton(
-                      icon: Icons.remove_rounded,
-                      onTap: () => _updatePortion(-0.5),
+                    IconButton(
+                      tooltip: 'Kurangi porsi',
+                      onPressed: () => _updatePortion(-0.5),
+                      icon: const Icon(Icons.remove_rounded),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.background,
+                        side: const BorderSide(color: AppColors.border),
+                      ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         _portionMultiplier.toStringAsFixed(1),
                         style: const TextStyle(
@@ -263,17 +337,22 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                         ),
                       ),
                     ),
-                    _CircleStepButton(
-                      icon: Icons.add_rounded,
-                      isPrimary: true,
-                      onTap: () => _updatePortion(0.5),
+                    IconButton(
+                      tooltip: 'Tambah porsi',
+                      onPressed: () => _updatePortion(0.5),
+                      icon: const Icon(
+                        Icons.add_rounded,
+                        color: AppColors.primary,
+                      ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.primaryLight,
+                        side: const BorderSide(color: AppColors.primaryBorder),
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Kartu Estimasi Total Kalori & Makro
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -350,8 +429,6 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Pilihan Kategori Waktu Makan
               const Text(
                 'Simpan ke Kategori Waktu Makan',
                 style: TextStyle(
@@ -366,23 +443,27 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 items: _categories
                     .map(
                       (cat) => DropdownMenuItem(value: cat, child: Text(cat)),
-                )
+                    )
                     .toList(),
                 onChanged: (val) {
                   if (val != null) {
-                    setState(() {
-                      _selectedCategory = val;
-                    });
+                    setState(() => _selectedCategory = val);
                   }
                 },
               ),
-              const SizedBox(height: 22),
-
-              // Tombol Simpan ke Food Journal
+              const SizedBox(height: 20),
               ElevatedButton.icon(
-                onPressed: _saveToJournal,
+                onPressed: _isSaving ? null : _saveToJournal,
                 icon: const Icon(Icons.bookmark_added_outlined, size: 20),
-                label: const Text('Simpan ke Food Journal'),
+                label: Text(_isSaving ? 'Menyimpan...' : 'Simpan ke Food Journal'),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Disclaimer: Nilai kalori dan makronutrisi adalah estimasi AI dan bukan pengganti saran medis atau ahli gizi.',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -392,38 +473,63 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
   }
 }
 
-class _CircleStepButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool isPrimary;
+class _TextInputDialog extends StatefulWidget {
+  final String title;
+  final String label;
+  final String initialValue;
+  final String submitLabel;
 
-  const _CircleStepButton({
-    required this.icon,
-    required this.onTap,
-    this.isPrimary = false,
+  const _TextInputDialog({
+    required this.title,
+    required this.label,
+    required this.initialValue,
+    required this.submitLabel,
   });
 
   @override
+  State<_TextInputDialog> createState() => _TextInputDialogState();
+}
+
+class _TextInputDialogState extends State<_TextInputDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: isPrimary ? AppColors.primaryLight : AppColors.background,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isPrimary ? AppColors.primaryBorder : AppColors.border,
-          ),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: isPrimary ? AppColors.primary : AppColors.textPrimary,
-        ),
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: Text(
+        widget.title,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
       ),
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        minLines: 1,
+        decoration: InputDecoration(labelText: widget.label),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          style: ElevatedButton.styleFrom(minimumSize: const Size(110, 42)),
+          child: Text(widget.submitLabel),
+        ),
+      ],
     );
   }
 }

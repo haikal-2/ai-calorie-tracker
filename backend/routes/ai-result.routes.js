@@ -10,6 +10,7 @@ const {
   reportAIResult,
   deleteAIResult,
 } = require("../services/ai-result.service");
+const { analyzeFoodImageFromUrl } = require("../services/gemini-ai.service");
 
 router.get("/", verifyToken, async (req, res, next) => {
   try {
@@ -32,6 +33,36 @@ router.get("/:resultId", verifyToken, async (req, res, next) => {
     }
 
     return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/analyze", verifyToken, async (req, res, next) => {
+  try {
+    const { imageUrl } = req.body || {};
+    const analysis = await analyzeFoodImageFromUrl(imageUrl);
+    const saved = await createAIResult(req.user.uid, {
+      imageUrl,
+      predictedFood: analysis.predictedFood,
+      finalFood: analysis.predictedFood,
+      confidence: analysis.confidence,
+      servingSize: analysis.servingSize,
+      calories: analysis.calories,
+      protein: analysis.protein,
+      carbs: analysis.carbs,
+      fat: analysis.fat,
+      ingredients: analysis.ingredients,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Foto makanan berhasil dianalisis oleh AI",
+      data: {
+        ...saved,
+        portionLabel: analysis.portionLabel,
+      },
+    });
   } catch (error) {
     return next(error);
   }

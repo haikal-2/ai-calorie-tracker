@@ -1,11 +1,92 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/models/food_item_model.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/screens/tracking/food_recommendation_screen.dart';
+import 'package:ai_calorie_tracker/services/api_client.dart';
 
-class MealPlannerScreen extends StatelessWidget {
+class MealPlannerScreen extends StatefulWidget {
   const MealPlannerScreen({super.key});
+
+  @override
+  State<MealPlannerScreen> createState() => _MealPlannerScreenState();
+}
+
+class _MealPlannerScreenState extends State<MealPlannerScreen> {
+  bool _isGenerating = false;
+  String? _error;
+
+  Future<void> _generateTodayMealPlan() async {
+    if (_isGenerating) return;
+    final state = AppStateScope.of(context);
+    setState(() {
+      _isGenerating = true;
+      _error = null;
+    });
+
+    try {
+      final raw = await ApiClient.instance.generateMealPlan(state.todayIsoDate);
+      final plan = MealPlanEntry.fromJson(raw);
+      final updated = [
+        plan,
+        ...state.mealPlans.where((p) => p.date != plan.date),
+      ];
+      await state.setMealPlans(updated);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Gagal membuat rencana menu AI. Periksa koneksi Anda.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isGenerating = false);
+      }
+    }
+  }
+
+  Future<void> _logPlannedMeal(PlannedMealItem meal) async {
+    final now = DateTime.now();
+    await AppStateScope.of(context).addFood(
+      FoodItemModel(
+        id: 'plan_${now.millisecondsSinceEpoch}',
+        name: meal.foodName,
+        portion: meal.portion,
+        calories: meal.calories,
+        protein: meal.protein,
+        carbs: meal.carbs,
+        fat: meal.fat,
+        mealCategory: meal.mealType,
+        time:
+            '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB',
+        localDate: AppState.formatIsoDate(now),
+      ),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${meal.foodName} dicatat ke ${meal.mealType}!'),
+        backgroundColor: AppColors.primary,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  IconData _iconForMealType(String mealType) {
+    switch (mealType) {
+      case 'Sarapan':
+        return Icons.egg_alt_outlined;
+      case 'Makan Siang':
+        return Icons.kebab_dining_outlined;
+      case 'Makan Malam':
+        return Icons.dinner_dining_outlined;
+      default:
+        return Icons.spa_outlined;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,41 +95,17 @@ class MealPlannerScreen extends StatelessWidget {
       state.targetCalories,
     );
 
-    final List<_PlannedMeal> plannedMeals = const [
-      _PlannedMeal(
-        timeLabel: 'Sarapan • 07:30',
-        name: 'Telur Dadar & Nasi Merah',
-        detail: '1 porsi • Protein 16 g',
-        calories: 380,
-        icon: Icons.egg_alt_outlined,
-      ),
-      _PlannedMeal(
-        timeLabel: 'Makan Siang • 12:30',
-        name: 'Ayam Geprek & Nasi Putih',
-        detail: '1 porsi • Protein 34 g',
-        calories: 590,
-        icon: Icons.kebab_dining_outlined,
-      ),
-      _PlannedMeal(
-        timeLabel: 'Makan Malam • 19:00',
-        name: 'Rendang Sapi & Sayur Bayam',
-        detail: '1 porsi • Protein 24 g',
-        calories: 490,
-        icon: Icons.dinner_dining_outlined,
-      ),
-      _PlannedMeal(
-        timeLabel: 'Camilan • 16:00',
-        name: 'Tahu Tempe & Pisang',
-        detail: '1 porsi • Serat tinggi',
-        calories: 160,
-        icon: Icons.spa_outlined,
-      ),
-    ];
+    final MealPlanEntry? activePlan = state.mealPlans.isNotEmpty
+        ? state.mealPlans.firstWhere(
+            (p) => p.date == state.todayIsoDate,
+            orElse: () => state.mealPlans.first,
+          )
+        : null;
 
-    final int totalPlanCalories = plannedMeals.fold(
-      0,
-          (sum, item) => sum + item.calories,
-    );
+    final int totalPlanCalories = activePlan?.totalCalories ?? 0;
+    final int diff = (totalPlanCalories - state.targetCalories).abs();
+    final bool isOnTarget =
+        activePlan != null && diff <= (state.targetCalories * 0.12).round();
 
     return Scaffold(
       body: SafeArea(
@@ -57,185 +114,268 @@ class MealPlannerScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_rounded,
-                        size: 19,
-                        color: AppColors.textPrimary,
-                      ),
+                  IconButton(
+                    tooltip: 'Kembali',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textPrimary,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.border),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Meal Planner',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Rencana menu sesuai target $targetFormatted kcal',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // Kartu Total Estimasi Rencana Hari Ini
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.primaryBorder),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Total Estimasi Rencana Hari Ini',
+                          'Meal Planner AI',
                           style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Target harian $targetFormatted kcal',
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${UserProfileModel.formatNumber(totalPlanCalories)} kcal',
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'Sesuai Target',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // 4 Kartu Jadwal Makan
-              ...plannedMeals.map((meal) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            meal.icon,
-                            color: AppColors.primary,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                meal.timeLabel,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                meal.name,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                meal.detail,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          '${meal.calories} kcal',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.carbsOrange,
-                          ),
-                        ),
                       ],
                     ),
                   ),
-                );
-              }),
+                ],
+              ),
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                onPressed: _isGenerating ? null : _generateTodayMealPlan,
+                icon: _isGenerating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.auto_awesome_rounded, size: 19),
+                label: Text(
+                  _isGenerating
+                      ? 'Menyusun Rencana Menu AI...'
+                      : 'Buat Rencana Menu Hari Ini (AI)',
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.dangerLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.dangerRed,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              if (activePlan == null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.calendar_today_rounded,
+                        size: 38,
+                        color: AppColors.textSecondary,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'Belum ada rencana menu harian',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Tekan tombol di atas agar AI menyusun menu Sarapan hingga Camilan sesuai target kalori Anda.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.primaryBorder),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Total Rencana (${AppState.formatShortIndonesianDate(activePlan.date)})',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${UserProfileModel.formatNumber(totalPlanCalories)} kcal',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isOnTarget
+                              ? AppColors.primary
+                              : AppColors.carbsOrange,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          isOnTarget ? 'Sesuai Target' : 'Perlu Penyesuaian',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ...activePlan.meals.map((meal) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              _iconForMealType(meal.mealType),
+                              color: AppColors.primary,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  meal.mealType,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  meal.foodName,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${meal.portion} • P ${meal.protein}g • K ${meal.carbs}g • L ${meal.fat}g',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '${meal.calories} kcal',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.carbsOrange,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => _logPlannedMeal(meal),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                  ),
+                                  minimumSize: const Size(48, 32),
+                                ),
+                                child: const Text('+ Catat'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ],
               const SizedBox(height: 8),
-
-              // Tombol Lihat Rekomendasi Menu Lainnya
               OutlinedButton.icon(
                 onPressed: () {
                   Navigator.push(
@@ -246,7 +386,7 @@ class MealPlannerScreen extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                label: const Text('Lihat Rekomendasi Menu Lainnya'),
+                label: const Text('Lihat Rekomendasi Menu AI'),
               ),
             ],
           ),
@@ -254,20 +394,4 @@ class MealPlannerScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PlannedMeal {
-  final String timeLabel;
-  final String name;
-  final String detail;
-  final int calories;
-  final IconData icon;
-
-  const _PlannedMeal({
-    required this.timeLabel,
-    required this.name,
-    required this.detail,
-    required this.calories,
-    required this.icon,
-  });
 }
