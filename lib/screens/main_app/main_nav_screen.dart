@@ -128,7 +128,14 @@ class _MainNavScreenState extends State<MainNavScreen> {
       const UserProfileScreen(),
     ];
 
-    return Scaffold(
+    return PopScope(
+      canPop: _selectedIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _selectedIndex != 0) {
+          _changeTab(0);
+        }
+      },
+      child: Scaffold(
       body: pages[_selectedIndex],
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -199,6 +206,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
