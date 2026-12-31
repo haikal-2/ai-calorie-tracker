@@ -55,9 +55,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         context,
         MaterialPageRoute(builder: (_) => const RegisterScreen()),
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Menuju halaman Daftar Akun (Layar 4)')),
-      );
     }
   }
 

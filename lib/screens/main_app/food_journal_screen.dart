@@ -15,7 +15,22 @@ class FoodJournalScreen extends StatefulWidget {
 }
 
 class _FoodJournalScreenState extends State<FoodJournalScreen> {
-  final DateTime _selectedDate = DateTime.now();
+  DateTime _selectedDate = DateTime.now();
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(now.year - 2),
+      lastDate: now,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
 
   static const List<_MealSectionMeta> _sections = [
     _MealSectionMeta(
@@ -94,18 +109,17 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                       ],
                     ),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Icon(
+                  IconButton(
+                    tooltip: 'Pilih tanggal jurnal',
+                    onPressed: _pickDate,
+                    icon: const Icon(
                       Icons.calendar_today_outlined,
-                      size: 18,
+                      size: 19,
                       color: AppColors.textPrimary,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.border),
                     ),
                   ),
                 ],
