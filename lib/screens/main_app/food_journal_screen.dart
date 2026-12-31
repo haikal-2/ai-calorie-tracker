@@ -7,45 +7,54 @@ import 'package:ai_calorie_tracker/screens/main_app/add_food_manual_screen.dart'
 import 'package:ai_calorie_tracker/screens/main_app/ai_scan_screen.dart';
 import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 
-class FoodJournalScreen extends StatelessWidget {
+class FoodJournalScreen extends StatefulWidget {
   const FoodJournalScreen({super.key});
+
+  @override
+  State<FoodJournalScreen> createState() => _FoodJournalScreenState();
+}
+
+class _FoodJournalScreenState extends State<FoodJournalScreen> {
+  final DateTime _selectedDate = DateTime.now();
+
+  static const List<_MealSectionMeta> _sections = [
+    _MealSectionMeta(
+      title: 'Sarapan',
+      icon: Icons.wb_sunny_outlined,
+      iconColor: AppColors.primary,
+      iconBg: AppColors.primaryLight,
+    ),
+    _MealSectionMeta(
+      title: 'Makan Siang',
+      icon: Icons.light_mode_outlined,
+      iconColor: AppColors.carbsOrange,
+      iconBg: AppColors.carbsLight,
+    ),
+    _MealSectionMeta(
+      title: 'Makan Malam',
+      icon: Icons.nights_stay_outlined,
+      iconColor: AppColors.textSecondary,
+      iconBg: AppColors.background,
+    ),
+    _MealSectionMeta(
+      title: 'Camilan',
+      icon: Icons.local_cafe_outlined,
+      iconColor: AppColors.primary,
+      iconBg: AppColors.primaryLight,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final String consumedText = UserProfileModel.formatNumber(
-      state.consumedCalories,
-    );
+    final String selectedIso = AppState.formatIsoDate(_selectedDate);
+    final List<FoodItemModel> dayLogs = state.foodLogsForDate(selectedIso);
+    final int dayCalories = dayLogs.fold(0, (sum, item) => sum + item.calories);
+    final String consumedText = UserProfileModel.formatNumber(dayCalories);
     final String targetText = UserProfileModel.formatNumber(
       state.targetCalories,
     );
-
-    final List<_MealSectionMeta> sections = const [
-      _MealSectionMeta(
-        title: 'Sarapan',
-        icon: Icons.wb_sunny_outlined,
-        iconColor: AppColors.primary,
-        iconBg: AppColors.primaryLight,
-      ),
-      _MealSectionMeta(
-        title: 'Makan Siang',
-        icon: Icons.light_mode_outlined,
-        iconColor: AppColors.carbsOrange,
-        iconBg: AppColors.carbsLight,
-      ),
-      _MealSectionMeta(
-        title: 'Makan Malam',
-        icon: Icons.nights_stay_outlined,
-        iconColor: AppColors.textSecondary,
-        iconBg: AppColors.background,
-      ),
-      _MealSectionMeta(
-        title: 'Camilan',
-        icon: Icons.local_cafe_outlined,
-        iconColor: AppColors.primary,
-        iconBg: AppColors.primaryLight,
-      ),
-    ];
+    final String dateHeader = AppState.formatFullIndonesianDate(_selectedDate);
 
     return SafeArea(
       child: RefreshIndicator(
@@ -57,244 +66,245 @@ class FoodJournalScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            // Header Judul & Kalori Harian
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Food Journal',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Sabtu, 12 Des 2026 • $consumedText / $targetText kcal',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: const Icon(
-                    Icons.calendar_today_outlined,
-                    size: 18,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const SyncStatusBanner(),
-
-            // Dua Tombol Aksi (Foto AI & + Tambah Manual)
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AiScanScreen(),
+              // Header Judul & Kalori Harian
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Food Journal',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(0, 46),
-                    ),
-                    icon: const Icon(Icons.camera_alt_outlined, size: 19),
-                    label: const Text('Foto AI'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AddFoodManualScreen(),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$dateHeader • $consumedText / $targetText kcal',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 46),
+                      ],
                     ),
-                    icon: const Icon(Icons.add_rounded, size: 20),
-                    label: const Text('Tambah Manual'),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-
-            // 4 Kartu Kategori Waktu Makan
-            ...sections.map((section) {
-              final List<FoodItemModel> items = state.foodLogs
-                  .where((item) => item.mealCategory == section.title)
-                  .toList();
-              final int sectionCalories = items.fold(
-                0,
-                    (sum, item) => sum + item.calories,
-              );
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 18,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header Kategori Waktu Makan
-                      Row(
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: section.iconBg,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              section.icon,
-                              size: 18,
-                              color: section.iconColor,
-                            ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const SyncStatusBanner(),
+
+              // Dua Tombol Aksi (Foto AI & + Tambah Manual)
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AiScanScreen(),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              section.title,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '$sectionCalories kcal',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: sectionCalories > 0
-                                  ? AppColors.carbsOrange
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 46),
                       ),
-                      const SizedBox(height: 12),
-                      const Divider(height: 1, color: AppColors.border),
-                      const SizedBox(height: 12),
+                      icon: const Icon(Icons.camera_alt_outlined, size: 19),
+                      label: const Text('Foto AI'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AddFoodManualScreen(),
+                          ),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 46),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: const Text('Tambah Manual'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
 
-                      // Daftar Makanan atau Pesan Kosong + Catat
-                      if (items.isEmpty)
+              // 4 Kartu Kategori Waktu Makan
+              ..._sections.map((section) {
+                final List<FoodItemModel> items = dayLogs
+                    .where((item) => item.mealCategory == section.title)
+                    .toList();
+                final int sectionCalories = items.fold(
+                  0,
+                  (sum, item) => sum + item.calories,
+                );
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Belum ada catatan ${section.title.toLowerCase()}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary,
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: section.iconBg,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                section.icon,
+                                size: 18,
+                                color: section.iconColor,
                               ),
                             ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AddFoodManualScreen(
-                                      initialCategory: section.title,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: const Text(
-                                '+ Catat',
-                                style: TextStyle(
-                                  fontSize: 13,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                section.title,
+                                style: const TextStyle(
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
-                          ],
-                        )
-                      else
-                        Column(
-                          children: items.map((food) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          food.name,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.textPrimary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          food.portion,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Text(
-                                    '${food.calories} kcal',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                ],
+                            Text(
+                              '$sectionCalories kcal',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: sectionCalories > 0
+                                    ? AppColors.carbsOrange
+                                    : AppColors.textSecondary,
                               ),
-                            );
-                          }).toList(),
+                            ),
+                          ],
                         ),
-                    ],
+                        const SizedBox(height: 12),
+                        const Divider(height: 1, color: AppColors.border),
+                        const SizedBox(height: 12),
+                        if (items.isEmpty)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Belum ada catatan ${section.title.toLowerCase()}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => AddFoodManualScreen(
+                                        initialCategory: section.title,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  '+ Catat',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          Column(
+                            children: items.map((food) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            food.name,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            food.portion,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      '${food.calories} kcal',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
-          ],
+                );
+              }),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
