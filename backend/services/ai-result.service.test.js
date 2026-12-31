@@ -6,19 +6,23 @@ const {
   createAIResult,
   getAIResults,
   getAIResultById,
+  updateAIResult,
+  reportAIResult,
   deleteAIResult,
 } = require("./ai-result.service");
 
 const testUid = "test-ai-result-user";
 
 const sampleAIResult = {
-  imageUrl: "https://example.com/test-food.jpg",
-  foodName: "Nasi Goreng",
+  imageUrl: "https://res.cloudinary.com/demo/image/upload/test-food.jpg",
+  predictedFood: "Nasi Goreng",
   confidence: 0.95,
-  estimatedCalories: 400,
-  estimatedProtein: 12,
-  estimatedCarbs: 55,
-  estimatedFat: 15,
+  servingSize: 250,
+  calories: 400,
+  protein: 12,
+  carbs: 55,
+  fat: 15,
+  ingredients: ["Nasi (150 g)", "Telur (1 btr)"],
 };
 
 before(async () => {
@@ -41,13 +45,16 @@ after(async () => {
   await db.collection("users").doc(testUid).delete();
 });
 
-test("Berhasil menyimpan hasil AI", async () => {
+test("Berhasil menyimpan hasil AI sesuai skema terpadu", async () => {
   const result = await createAIResult(testUid, sampleAIResult);
 
-  assert.equal(result.foodName, "Nasi Goreng");
-  assert.equal(result.estimatedCalories, 400);
+  assert.equal(result.predictedFood, "Nasi Goreng");
+  assert.equal(result.finalFood, "Nasi Goreng");
+  assert.equal(result.calories, 400);
+  assert.equal(result.status, "success");
   assert.ok(result.resultId);
   assert.ok(result.createdAt);
+  assert.ok(result.updatedAt);
 });
 
 test("Berhasil membaca seluruh hasil AI", async () => {
@@ -56,7 +63,7 @@ test("Berhasil membaca seluruh hasil AI", async () => {
   const results = await getAIResults(testUid);
 
   assert.ok(results.length > 0);
-  assert.equal(results[0].foodName, "Nasi Goreng");
+  assert.equal(results[0].predictedFood, "Nasi Goreng");
 });
 
 test("Berhasil membaca hasil AI berdasarkan ID", async () => {
@@ -65,7 +72,27 @@ test("Berhasil membaca hasil AI berdasarkan ID", async () => {
   const result = await getAIResultById(testUid, created.resultId);
 
   assert.equal(result.resultId, created.resultId);
-  assert.equal(result.foodName, "Nasi Goreng");
+  assert.equal(result.finalFood, "Nasi Goreng");
+});
+
+test("Berhasil mengoreksi dan melaporkan hasil AI", async () => {
+  const created = await createAIResult(testUid, sampleAIResult);
+
+  const corrected = await updateAIResult(testUid, created.resultId, {
+    correctedFood: "Nasi Goreng Kampung",
+    finalFood: "Nasi Goreng Kampung",
+    calories: 480,
+  });
+  assert.equal(corrected.finalFood, "Nasi Goreng Kampung");
+  assert.equal(corrected.status, "corrected");
+
+  const reported = await reportAIResult(
+    testUid,
+    created.resultId,
+    "Estimasi kalori terlalu rendah"
+  );
+  assert.equal(reported.status, "reported");
+  assert.equal(reported.reportReason, "Estimasi kalori terlalu rendah");
 });
 
 test("Berhasil menghapus hasil AI", async () => {
@@ -90,8 +117,8 @@ test("Menolak kalori negatif", async () => {
   await assert.rejects(
     createAIResult(testUid, {
       ...sampleAIResult,
-      estimatedCalories: -100,
+      calories: -100,
     }),
-    /estimatedCalories harus/
+    /calories harus/
   );
 });

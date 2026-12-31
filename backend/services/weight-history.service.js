@@ -8,28 +8,44 @@ const weightHistoryCollection = (uid) => {
   return db.collection("users").doc(uid).collection("weight_history");
 };
 
-// VALIDASI DATA
-function validateWeightData(data) {
+const ALLOWED_FIELDS = ["weightKg", "note", "recordedAt", "localDate", "timezoneId"];
+
+function toIsoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function validateWeightData(data, isUpdate = false) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("Data berat badan tidak valid");
   }
 
-  const allowedFields = ["weightKg", "recordedAt"];
-  const invalidFields = Object.keys(data).filter(
-    (field) => !allowedFields.includes(field)
-  );
+  const fields = Object.keys(data);
+  if (fields.length === 0) {
+    throw new Error("Data perubahan tidak boleh kosong");
+  }
 
+  const invalidFields = fields.filter((field) => !ALLOWED_FIELDS.includes(field));
   if (invalidFields.length > 0) {
     throw new Error(`Field tidak diizinkan: ${invalidFields.join(", ")}`);
   }
 
+  if (!isUpdate || data.weightKg !== undefined) {
+    if (
+      typeof data.weightKg !== "number" ||
+      !Number.isFinite(data.weightKg) ||
+      data.weightKg < 20 ||
+      data.weightKg > 500
+    ) {
+      throw new Error("Berat badan harus berupa angka antara 20 dan 500 kg");
+    }
+  }
+
   if (
-    typeof data.weightKg !== "number" ||
-    !Number.isFinite(data.weightKg) ||
-    data.weightKg <= 0 ||
-    data.weightKg > 500
+    data.note !== undefined &&
+    data.note !== null &&
+    (typeof data.note !== "string" || data.note.length > 200)
   ) {
-    throw new Error("Berat badan harus berupa angka antara 0 dan 500 kg");
+    throw new Error("Catatan berat badan maksimal 200 karakter");
   }
 
   if (
@@ -39,24 +55,39 @@ function validateWeightData(data) {
   ) {
     throw new Error("Waktu pengukuran tidak valid");
   }
+
+  if (
+    data.localDate !== undefined &&
+    (typeof data.localDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.localDate))
+  ) {
+    throw new Error("Format localDate harus YYYY-MM-DD");
+  }
+
+  if (
+    data.timezoneId !== undefined &&
+    (typeof data.timezoneId !== "string" ||
+      !/^(UTC|GMT|[A-Za-z_+-]+(\/[A-Za-z0-9_+.-]+)+)$/.test(data.timezoneId))
+  ) {
+    throw new Error("Format timezoneId tidak valid");
+  }
 }
 
 // MEMBUAT CATATAN BERAT BADAN
 async function createWeightHistory(uid, weightData) {
-  validateWeightData(weightData);
+  validateWeightData(weightData, false);
 
   const now = new Date();
-
-  const recordedAt = weightData.recordedAt
-    ? new Date(weightData.recordedAt)
-    : now;
-
+  const recordedAt = weightData.recordedAt ? new Date(weightData.recordedAt) : now;
   const docRef = weightHistoryCollection(uid).doc();
 
   const data = {
     weightKg: weightData.weightKg,
+    note: weightData.note ?? null,
     recordedAt,
+    localDate: weightData.localDate || toIsoDate(recordedAt),
+    timezoneId: weightData.timezoneId || "Asia/Jakarta",
     createdAt: now,
+    updatedAt: now,
   };
 
   await docRef.set(data);
@@ -85,14 +116,7 @@ async function updateWeightHistory(uid, weightId, updates) {
     throw new Error("Weight ID wajib diisi");
   }
 
-  validateWeightData(updates);
-
-  const allowedFields = ["weightKg", "recordedAt"];
-  const fields = Object.keys(updates);
-
-  if (fields.length === 0) {
-    throw new Error("Data perubahan tidak boleh kosong");
-  }
+  validateWeightData(updates, true);
 
   const docRef = weightHistoryCollection(uid).doc(weightId);
   const snapshot = await docRef.get();
@@ -101,9 +125,12 @@ async function updateWeightHistory(uid, weightId, updates) {
     throw new Error("Catatan berat badan tidak ditemukan");
   }
 
-  const data = { ...updates };
+  const data = {
+    ...updates,
+    updatedAt: new Date(),
+  };
 
-  if (data.recordedAt) {
+  if (data.recordedAt !== undefined) {
     data.recordedAt = new Date(data.recordedAt);
   }
 

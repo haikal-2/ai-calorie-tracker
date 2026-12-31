@@ -185,7 +185,7 @@ service cloud.firestore {
         allow update: if isOwner(uid)
           && changedOnly([
             'correctedFood', 'finalFood', 'servingSize',
-            'calories', 'protein', 'carbs', 'fat'
+            'calories', 'protein', 'carbs', 'fat', 'updatedAt'
           ])
           && (
             request.resource.data.correctedFood == null
@@ -206,7 +206,8 @@ service cloud.firestore {
           && request.resource.data.carbs <= 1000000
           && request.resource.data.fat is number
           && request.resource.data.fat >= 0
-          && request.resource.data.fat <= 1000000;
+          && request.resource.data.fat <= 1000000
+          && request.resource.data.updatedAt == request.time;
 
         allow create, delete: if false;
       }
@@ -239,15 +240,16 @@ service cloud.firestore {
           let d = request.resource.data;
 
           return d.keys().hasAll([
-            'weight', 'recordedAt', 'localDate',
+            'weightKg', 'note', 'recordedAt', 'localDate',
             'timezoneId', 'createdAt', 'updatedAt'
           ])
           && d.keys().hasOnly([
-            'weight', 'recordedAt', 'localDate',
+            'weightKg', 'note', 'recordedAt', 'localDate',
             'timezoneId', 'createdAt', 'updatedAt'
           ])
-          && d.weight is number
-          && d.weight >= 20 && d.weight <= 500
+          && d.weightKg is number
+          && d.weightKg >= 20 && d.weightKg <= 500
+          && (d.note == null || (d.note is string && d.note.size() <= 200))
           && d.recordedAt is timestamp
           && validLocalDate(d.localDate)
           && validTimezoneId(d.timezoneId)
@@ -264,7 +266,7 @@ service cloud.firestore {
         allow update: if isOwner(uid)
           && validWeight()
           && changedOnly([
-            'weight', 'recordedAt', 'localDate',
+            'weightKg', 'note', 'recordedAt', 'localDate',
             'timezoneId', 'updatedAt'
           ]);
       }
@@ -279,15 +281,17 @@ service cloud.firestore {
           let d = request.resource.data;
 
           return d.keys().hasAll([
-            'amountMl', 'consumedAt', 'localDate',
+            'amountMl', 'label', 'consumedAt', 'localDate',
             'timezoneId', 'createdAt', 'updatedAt'
           ])
           && d.keys().hasOnly([
-            'amountMl', 'consumedAt', 'localDate',
+            'amountMl', 'label', 'consumedAt', 'localDate',
             'timezoneId', 'createdAt', 'updatedAt'
           ])
           && d.amountMl is int
           && d.amountMl > 0 && d.amountMl <= 10000
+          && nonEmptyString(d.label)
+          && d.label.size() <= 60
           && d.consumedAt is timestamp
           && validLocalDate(d.localDate)
           && validTimezoneId(d.timezoneId)
@@ -304,7 +308,7 @@ service cloud.firestore {
         allow update: if isOwner(uid)
           && validWater()
           && changedOnly([
-            'amountMl', 'consumedAt', 'localDate',
+            'amountMl', 'label', 'consumedAt', 'localDate',
             'timezoneId', 'updatedAt'
           ]);
       }
@@ -319,39 +323,18 @@ service cloud.firestore {
           let d = request.resource.data;
 
           return d.keys().hasAll([
-            'foodId', 'foodName', 'mealType', 'quantity',
-            'servingSize', 'calories', 'protein', 'carbs',
-            'fat', 'plannedDate', 'createdAt', 'updatedAt'
+            'date', 'meals', 'totalCalories', 'createdAt', 'updatedAt'
           ])
           && d.keys().hasOnly([
-            'foodId', 'foodName', 'mealType', 'quantity',
-            'servingSize', 'calories', 'protein', 'carbs',
-            'fat', 'plannedDate', 'createdAt', 'updatedAt'
+            'date', 'meals', 'totalCalories', 'createdAt', 'updatedAt'
           ])
-          && (d.foodId == null || d.foodId is string)
-          && nonEmptyString(d.foodName)
-          && validMealType(d.mealType)
-          && d.quantity is number
-          && d.quantity > 0 && d.quantity <= 1000
-          && d.servingSize is number
-          && d.servingSize > 0 && d.servingSize <= 10000
-          && (
-            d.calories == null
-            || (d.calories is number && d.calories >= 0 && d.calories <= 1000000)
-          )
-          && (
-            d.protein == null
-            || (d.protein is number && d.protein >= 0 && d.protein <= 1000000)
-          )
-          && (
-            d.carbs == null
-            || (d.carbs is number && d.carbs >= 0 && d.carbs <= 1000000)
-          )
-          && (
-            d.fat == null
-            || (d.fat is number && d.fat >= 0 && d.fat <= 1000000)
-          )
-          && d.plannedDate is timestamp
+          && validLocalDate(d.date)
+          && d.meals is list
+          && d.meals.size() > 0
+          && d.meals.size() <= 20
+          && d.totalCalories is number
+          && d.totalCalories >= 0
+          && d.totalCalories <= 100000
           && d.createdAt is timestamp
           && d.updatedAt == request.time;
         }
@@ -365,9 +348,7 @@ service cloud.firestore {
         allow update: if isOwner(uid)
           && validMealPlan()
           && changedOnly([
-            'foodId', 'foodName', 'mealType', 'quantity',
-            'servingSize', 'calories', 'protein', 'carbs',
-            'fat', 'plannedDate', 'updatedAt'
+            'date', 'meals', 'totalCalories', 'updatedAt'
           ]);
       }
 

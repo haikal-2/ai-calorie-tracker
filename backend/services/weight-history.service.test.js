@@ -31,15 +31,21 @@ after(async () => {
   await db.collection("users").doc(testUid).delete();
 });
 
-test("Berhasil membuat catatan berat badan", async () => {
+test("Berhasil membuat catatan berat badan sesuai skema terpadu", async () => {
   const result = await createWeightHistory(testUid, {
     weightKg: 60,
+    note: "Pengukuran pagi",
+    localDate: "2026-12-24",
+    timezoneId: "Asia/Jakarta",
   });
 
   assert.equal(result.weightKg, 60);
+  assert.equal(result.note, "Pengukuran pagi");
+  assert.equal(result.localDate, "2026-12-24");
   assert.ok(result.weightId);
   assert.ok(result.recordedAt);
   assert.ok(result.createdAt);
+  assert.ok(result.updatedAt);
 });
 
 test("Berhasil membaca riwayat berat badan", async () => {
@@ -81,5 +87,11 @@ test("Menolak berat badan yang tidak valid", async () => {
       weightKg: -10,
     }),
     /Berat badan harus/
+  );
+  await assert.rejects(
+    createWeightHistory(testUid, {
+      weightKg: 10,
+    }),
+    /antara 20 dan 500/
   );
 });

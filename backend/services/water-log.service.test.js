@@ -31,15 +31,21 @@ after(async () => {
   await db.collection("users").doc(testUid).delete();
 });
 
-test("Berhasil membuat catatan konsumsi air", async () => {
+test("Berhasil membuat catatan konsumsi air sesuai skema terpadu", async () => {
   const result = await createWaterLog(testUid, {
     amountMl: 250,
+    label: "Gelas Sedang",
+    localDate: "2026-12-24",
+    timezoneId: "Asia/Jakarta",
   });
 
   assert.equal(result.amountMl, 250);
+  assert.equal(result.label, "Gelas Sedang");
+  assert.equal(result.localDate, "2026-12-24");
   assert.ok(result.waterLogId);
-  assert.ok(result.recordedAt);
+  assert.ok(result.consumedAt);
   assert.ok(result.createdAt);
+  assert.ok(result.updatedAt);
 });
 
 test("Berhasil membaca catatan konsumsi air", async () => {
@@ -60,9 +66,11 @@ test("Berhasil memperbarui catatan konsumsi air", async () => {
 
   const updated = await updateWaterLog(testUid, created.waterLogId, {
     amountMl: 400,
+    label: "Botol Minum",
   });
 
   assert.equal(updated.amountMl, 400);
+  assert.equal(updated.label, "Botol Minum");
 });
 
 test("Berhasil menghapus catatan konsumsi air", async () => {
@@ -81,5 +89,11 @@ test("Menolak jumlah konsumsi air yang tidak valid", async () => {
       amountMl: -100,
     }),
     /Jumlah air harus/
+  );
+  await assert.rejects(
+    createWaterLog(testUid, {
+      amountMl: 250.5,
+    }),
+    /bilangan bulat/
   );
 });

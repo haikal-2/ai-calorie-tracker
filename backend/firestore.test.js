@@ -50,7 +50,8 @@ function foodLog() {
 
 function weightData() {
   return {
-    weight: 60,
+    weightKg: 60,
+    note: null,
     recordedAt: NOW,
     localDate: TODAY,
     timezoneId: "Asia/Jakarta",
@@ -62,6 +63,7 @@ function weightData() {
 function waterData() {
   return {
     amountMl: 250,
+    label: "Gelas Sedang",
     consumedAt: NOW,
     localDate: TODAY,
     timezoneId: "Asia/Jakarta",
@@ -72,16 +74,18 @@ function waterData() {
 
 function mealPlanData() {
   return {
-    foodId: "food001",
-    foodName: "Nasi Putih",
-    mealType: "Sarapan",
-    quantity: 1,
-    servingSize: 100,
-    calories: 130,
-    protein: 2.7,
-    carbs: 28,
-    fat: 0.3,
-    plannedDate: NOW,
+    date: TODAY,
+    meals: [
+      {
+        mealType: "Sarapan",
+        foodName: "Nasi Putih",
+        calories: 130,
+        protein: 2.7,
+        carbs: 28,
+        fat: 0.3
+      }
+    ],
+    totalCalories: 130,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   };
@@ -153,7 +157,7 @@ before(async () => {
       ["water_logs", "water001", waterData()],
       ["meal_plans", "plan001", mealPlanData()],
       ["ai_results", "ai001", {
-        imageUrl: "https://example.com/food.jpg",
+        imageUrl: "https://res.cloudinary.com/demo/image/upload/food.jpg",
         predictedFood: "Nasi Putih",
         correctedFood: null,
         finalFood: "Nasi Putih",
@@ -163,9 +167,12 @@ before(async () => {
         protein: 2.7,
         carbs: 28,
         fat: 0.3,
+        ingredients: ["Nasi Putih (100 g)"],
         status: "success",
+        reportReason: null,
         foodLogId: null,
-        createdAt: NOW
+        createdAt: NOW,
+        updatedAt: NOW
       }],
       ["daily_targets", TODAY, {
         date: TODAY,
@@ -328,7 +335,7 @@ test("User boleh memperbarui Weight History", async () => {
     updateDoc(
       doc(db(), "users/userA/weight_history/weight001"),
       {
-        weight: 61,
+        weightKg: 61,
         updatedAt: serverTimestamp()
       }
     )
@@ -418,7 +425,7 @@ test("User boleh memperbarui Meal Plan", async () => {
     updateDoc(
       doc(db(), "users/userA/meal_plans/plan001"),
       {
-        quantity: 2,
+        totalCalories: 260,
         updatedAt: serverTimestamp()
       }
     )
@@ -466,7 +473,8 @@ test("User boleh mengoreksi AI Result", async () => {
         correctedFood: "Nasi Goreng",
         finalFood: "Nasi Goreng",
         servingSize: 150,
-        calories: 250
+        calories: 250,
+        updatedAt: serverTimestamp()
       }
     )
   );

@@ -70,13 +70,9 @@ test("Berhasil membaca meal plan", async () => {
 test("Berhasil memperbarui meal plan", async () => {
   const created = await createMealPlan(testUid, sampleMealPlan);
 
-  const updated = await updateMealPlan(
-    testUid,
-    created.mealPlanId,
-    {
-      totalCalories: 1200,
-    }
-  );
+  const updated = await updateMealPlan(testUid, created.mealPlanId, {
+    totalCalories: 1200,
+  });
 
   assert.equal(updated.totalCalories, 1200);
 });
@@ -99,12 +95,19 @@ test("Menolak tanggal meal plan yang tidak valid", async () => {
   );
 });
 
-test("Menolak total kalori yang tidak valid", async () => {
+test("Menolak total kalori atau item meal tidak valid", async () => {
   await assert.rejects(
     createMealPlan(testUid, {
       ...sampleMealPlan,
       totalCalories: -100,
     }),
     /Total kalori harus/
+  );
+  await assert.rejects(
+    createMealPlan(testUid, {
+      ...sampleMealPlan,
+      meals: [{ mealType: "Ngawur", foodName: "Roti", calories: 100 }],
+    }),
+    /mealType pada meal #1 tidak valid/
   );
 });

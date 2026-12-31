@@ -8,12 +8,11 @@ const mealPlanCollection = (uid) => {
   return db.collection("users").doc(uid).collection("meal_plans");
 };
 
+const ALLOWED_MEAL_TYPES = ["Sarapan", "Makan Siang", "Makan Malam", "Camilan"];
+
 // VALIDASI TANGGAL
 function validateDate(date) {
-  if (
-    typeof date !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date)
-  ) {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new Error("Format tanggal harus YYYY-MM-DD");
   }
 
@@ -24,6 +23,38 @@ function validateDate(date) {
     parsed.toISOString().slice(0, 10) !== date
   ) {
     throw new Error("Tanggal tidak valid");
+  }
+}
+
+function validateMealItem(meal, index) {
+  if (!meal || typeof meal !== "object" || Array.isArray(meal)) {
+    throw new Error(`Item meal #${index + 1} harus berupa objek`);
+  }
+  if (!ALLOWED_MEAL_TYPES.includes(meal.mealType)) {
+    throw new Error(`mealType pada meal #${index + 1} tidak valid`);
+  }
+  if (typeof meal.foodName !== "string" || !meal.foodName.trim()) {
+    throw new Error(`foodName pada meal #${index + 1} wajib diisi`);
+  }
+  if (
+    typeof meal.calories !== "number" ||
+    !Number.isFinite(meal.calories) ||
+    meal.calories < 0 ||
+    meal.calories > 50000
+  ) {
+    throw new Error(`calories pada meal #${index + 1} tidak valid`);
+  }
+  for (const macro of ["protein", "carbs", "fat"]) {
+    if (meal[macro] !== undefined) {
+      if (
+        typeof meal[macro] !== "number" ||
+        !Number.isFinite(meal[macro]) ||
+        meal[macro] < 0 ||
+        meal[macro] > 5000
+      ) {
+        throw new Error(`${macro} pada meal #${index + 1} tidak valid`);
+      }
+    }
   }
 }
 
@@ -58,24 +89,22 @@ function validateMealPlanData(data, isUpdate = false) {
   if (!isUpdate || data.meals !== undefined) {
     if (
       !Array.isArray(data.meals) ||
-      data.meals.some(
-        (meal) =>
-          !meal ||
-          typeof meal !== "object" ||
-          Array.isArray(meal)
-      )
+      data.meals.length === 0 ||
+      data.meals.length > 20
     ) {
-      throw new Error("Meals harus berupa array berisi objek makanan");
+      throw new Error("Meals harus berupa array berisi 1–20 objek makanan");
     }
+    data.meals.forEach(validateMealItem);
   }
 
   if (!isUpdate || data.totalCalories !== undefined) {
     if (
       typeof data.totalCalories !== "number" ||
       !Number.isFinite(data.totalCalories) ||
-      data.totalCalories < 0
+      data.totalCalories < 0 ||
+      data.totalCalories > 100000
     ) {
-      throw new Error("Total kalori harus berupa angka minimal 0");
+      throw new Error("Total kalori harus berupa angka antara 0 dan 100000");
     }
   }
 }
