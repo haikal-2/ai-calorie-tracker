@@ -8,6 +8,7 @@ const rateLimit = require("express-rate-limit");
 
 const { verifyToken } = require("./middleware/auth.middleware");
 const { errorHandler } = require("./middleware/error.middleware");
+const logger = require("./utils/logger");
 
 const userRoutes = require("./routes/user.routes");
 const dailyTargetRoutes = require("./routes/daily-target.routes");
@@ -139,7 +140,7 @@ app.use(errorHandler);
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`Server berjalan pada port ${PORT}`);
+    logger.info({ port: PORT }, "AI Calorie Tracker Backend API started");
   });
 }
 

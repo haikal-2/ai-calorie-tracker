@@ -3,6 +3,7 @@ const express = require("express");
 const { verifyToken } = require("../middleware/auth.middleware");
 const { uploadFoodImage } = require("../middleware/upload.middleware");
 const cloudinary = require("../config/cloudinary");
+const logger = require("../utils/logger");
 
 const router = express.Router();
 
@@ -61,6 +62,10 @@ async function handleImageUpload(req, res, folderPrefix, successMessage) {
       },
     });
   } catch (error) {
+    logger.error(
+      { folderPrefix, err: { message: error.message } },
+      "Cloudinary image upload failed"
+    );
     return res.status(500).json({
       success: false,
       message: "Gagal mengunggah gambar",

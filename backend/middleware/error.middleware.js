@@ -1,3 +1,5 @@
+const logger = require("../utils/logger");
+
 const NOT_FOUND_PATTERNS = ["tidak ditemukan"];
 
 const CLIENT_VALIDATION_PATTERNS = [
@@ -50,6 +52,14 @@ function errorHandler(err, req, res, next) {
   const status = classifyErrorStatus(err);
 
   if (status >= 500) {
+    logger.error(
+      {
+        err: { name: err.name, code: err.code, message: err.message },
+        method: req.method,
+        path: req.originalUrl || req.url,
+      },
+      "Unhandled internal server error"
+    );
     return res.status(500).json({
       success: false,
       message: "Terjadi kesalahan internal pada server",
