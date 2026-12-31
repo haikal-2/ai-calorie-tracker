@@ -30,7 +30,7 @@ function buildCredential() {
   return applicationDefault();
 }
 
-const projectId = process.env.FIREBASE_PROJECT_ID || "ai-calorie-tracker-5178b";
+const projectId = process.env.FIREBASE_PROJECT_ID || "ai-calorie-tracker-2cae2";
 
 const appOptions = { projectId };
 const credential = buildCredential();
