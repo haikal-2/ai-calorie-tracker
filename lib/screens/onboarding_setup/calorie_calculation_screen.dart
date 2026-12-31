@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/widgets/setup_header.dart';
+import 'package:ai_calorie_tracker/widgets/health_disclaimer_card.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/weight_goal_screen.dart';
 
 class CalorieCalculationScreen extends StatelessWidget {
@@ -256,6 +257,8 @@ class CalorieCalculationScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      const HealthDisclaimerCard(),
                     ],
                   ),
                 ),

@@ -4,6 +4,7 @@ import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/models/food_item_model.dart';
 import 'package:ai_calorie_tracker/services/api_client.dart';
+import 'package:ai_calorie_tracker/widgets/health_disclaimer_card.dart';
 
 class CalorieEstimationScreen extends StatefulWidget {
   final String? resultId;
@@ -135,6 +136,14 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
           ),
         );
       }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Masukan laporan hasil AI telah dicatat.'),
+          backgroundColor: AppColors.primary,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
@@ -457,13 +466,21 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 icon: const Icon(Icons.bookmark_added_outlined, size: 20),
                 label: Text(_isSaving ? 'Menyimpan...' : 'Simpan ke Food Journal'),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'Disclaimer: Nilai kalori dan makronutrisi adalah estimasi AI dan bukan pengganti saran medis atau ahli gizi.',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _showReportDialog,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                  foregroundColor: AppColors.textSecondary,
+                  side: const BorderSide(color: AppColors.border),
                 ),
+                icon: const Icon(Icons.flag_outlined, size: 18),
+                label: const Text('Laporkan Hasil AI Tidak Tepat'),
+              ),
+              const SizedBox(height: 14),
+              const HealthDisclaimerCard(
+                customMessage:
+                    'Nilai kalori dan makronutrisi adalah estimasi berbasis AI dan bukan pengganti nasihat medis atau ahli gizi profesional. Gunakan tombol Koreksi atau Laporkan bila hasil kurang tepat.',
               ),
             ],
           ),

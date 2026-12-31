@@ -11,6 +11,7 @@ import 'package:ai_calorie_tracker/services/auth_service.dart';
 import 'package:ai_calorie_tracker/services/legal_launcher.dart';
 import 'package:ai_calorie_tracker/services/notification_service.dart';
 import 'package:ai_calorie_tracker/services/permission_service.dart';
+import 'package:ai_calorie_tracker/widgets/health_disclaimer_card.dart';
 
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({super.key});
@@ -735,6 +736,8 @@ class UserProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 14),
+            const HealthDisclaimerCard(),
             const SizedBox(height: 18),
 
             // Tombol Edit Profil

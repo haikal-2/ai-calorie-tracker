@@ -5,6 +5,7 @@ import 'package:ai_calorie_tracker/models/food_item_model.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/screens/tracking/food_recommendation_screen.dart';
 import 'package:ai_calorie_tracker/services/api_client.dart';
+import 'package:ai_calorie_tracker/widgets/health_disclaimer_card.dart';
 
 class MealPlannerScreen extends StatefulWidget {
   const MealPlannerScreen({super.key});
@@ -388,6 +389,8 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                 icon: const Icon(Icons.auto_awesome_rounded, size: 18),
                 label: const Text('Lihat Rekomendasi Menu AI'),
               ),
+              const SizedBox(height: 16),
+              const HealthDisclaimerCard(),
             ],
           ),
         ),

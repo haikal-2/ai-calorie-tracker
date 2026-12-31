@@ -4,6 +4,7 @@ import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/models/food_item_model.dart';
 import 'package:ai_calorie_tracker/models/user_profile_model.dart';
 import 'package:ai_calorie_tracker/services/api_client.dart';
+import 'package:ai_calorie_tracker/widgets/health_disclaimer_card.dart';
 
 class FoodRecommendationScreen extends StatefulWidget {
   const FoodRecommendationScreen({super.key});
@@ -351,6 +352,8 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                     ),
                   );
                 }),
+              const SizedBox(height: 8),
+              const HealthDisclaimerCard(),
             ],
           ),
         ),
