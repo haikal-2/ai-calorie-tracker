@@ -120,4 +120,44 @@ describe("Food Log Service", () => {
       /Food Log hanya boleh dibuat secara manual/
     );
   });
+
+  it("Menolak tanggal kalender mustahil dan timezone IANA fiktif", async () => {
+    await assert.rejects(
+      createFoodLog(TEST_UID, {
+        foodId: null,
+        foodName: "Soto",
+        quantity: 1,
+        servingSize: 250,
+        calories: 300,
+        protein: 15,
+        carbs: 20,
+        fat: 10,
+        mealType: "Makan Siang",
+        inputMethod: "manual",
+        consumedAt: new Date(),
+        localDate: "2026-02-31",
+        timezoneId: "Asia/Jakarta",
+      }),
+      /tidak valid/
+    );
+
+    await assert.rejects(
+      createFoodLog(TEST_UID, {
+        foodId: null,
+        foodName: "Soto",
+        quantity: 1,
+        servingSize: 250,
+        calories: 300,
+        protein: 15,
+        carbs: 20,
+        fat: 10,
+        mealType: "Makan Siang",
+        inputMethod: "manual",
+        consumedAt: new Date(),
+        localDate: "2026-12-24",
+        timezoneId: "Fake/Zone",
+      }),
+      /IANA/
+    );
+  });
 });

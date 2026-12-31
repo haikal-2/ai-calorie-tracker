@@ -1,4 +1,8 @@
 const { db } = require("../config/firebase");
+const {
+  assertValidLocalDate,
+  assertValidTimezoneId,
+} = require("../utils/date-time");
 
 const weightHistoryCollection = (uid) => {
   if (!uid) {
@@ -56,19 +60,12 @@ function validateWeightData(data, isUpdate = false) {
     throw new Error("Waktu pengukuran tidak valid");
   }
 
-  if (
-    data.localDate !== undefined &&
-    (typeof data.localDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.localDate))
-  ) {
-    throw new Error("Format localDate harus YYYY-MM-DD");
+  if (data.localDate !== undefined) {
+    assertValidLocalDate(data.localDate, "localDate");
   }
 
-  if (
-    data.timezoneId !== undefined &&
-    (typeof data.timezoneId !== "string" ||
-      !/^(UTC|GMT|[A-Za-z_+-]+(\/[A-Za-z0-9_+.-]+)+)$/.test(data.timezoneId))
-  ) {
-    throw new Error("Format timezoneId tidak valid");
+  if (data.timezoneId !== undefined) {
+    assertValidTimezoneId(data.timezoneId);
   }
 }
 

@@ -1,6 +1,10 @@
 
 const { db } = require("../config/firebase");
 const { recalculateDailySummary } = require("./daily-summary.service");
+const {
+  assertValidLocalDate,
+  assertValidTimezoneId,
+} = require("../utils/date-time");
 
 const usersCollection = db.collection("users");
 
@@ -94,21 +98,8 @@ function validateFoodLog(data) {
     throw new Error("consumedAt harus berupa Timestamp atau Date");
   }
 
-  if (
-    typeof data.localDate !== "string" ||
-    !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(data.localDate)
-  ) {
-    throw new Error("Format localDate tidak valid");
-  }
-
-  if (
-    typeof data.timezoneId !== "string" ||
-    !/^(UTC|GMT|[A-Za-z_+-]+(\/[A-Za-z0-9_+.-]+)+)$/.test(
-      data.timezoneId
-    )
-  ) {
-    throw new Error("Format timezoneId tidak valid");
-  }
+  assertValidLocalDate(data.localDate, "localDate");
+  assertValidTimezoneId(data.timezoneId);
 }
 
 // MEMBUAT CATATAN MAKANAN MANUAL
