@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/widgets/auth_header.dart';
 import 'package:ai_calorie_tracker/screens/auth/reset_password_screen.dart';
+import 'package:ai_calorie_tracker/services/auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -13,6 +14,10 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
   @override
   void dispose() {
@@ -20,16 +25,37 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _sendResetCode() {
-    if (_formKey.currentState!.validate()) {
+  Future<void> _sendResetLink() async {
+    if (!_formKey.currentState!.validate() || _isLoading) return;
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final email = _emailController.text.trim();
+      await AuthService.instance.sendPasswordResetEmail(email);
+
+      if (!mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => ResetPasswordScreen(
-            email: _emailController.text.trim(),
-          ),
+          builder: (_) => ResetPasswordScreen(email: email),
         ),
       );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Gagal mengirim tautan reset kata sandi. Coba lagi.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -46,8 +72,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               children: [
                 const AuthHeader(),
                 const SizedBox(height: 28),
-
-                // Ikon Pemulihan Kata Sandi
                 Container(
                   width: 52,
                   height: 52,
@@ -62,7 +86,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
                 const Text(
                   'Lupa Kata Sandi?',
                   style: TextStyle(
@@ -73,15 +96,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Masukkan email yang terdaftar. Kami akan mengirimkan kode verifikasi untuk mengatur ulang kata sandi Anda.',
+                  'Masukkan email terdaftar Anda. Firebase akan mengirimkan tautan resmi untuk mengatur ulang kata sandi.',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.5,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 28),
-
+                const SizedBox(height: 24),
+                if (_errorMessage != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.dangerLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _errorMessage!,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.dangerRed,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 const Text(
                   'Email Terdaftar',
                   style: TextStyle(
@@ -93,6 +134,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _emailController,
+                  enabled: !_isLoading,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     hintText: 'contoh@email.com',
@@ -106,29 +148,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Email terdaftar wajib diisi';
                     }
-                    if (!value.contains('@')) {
+                    if (!_emailRegex.hasMatch(value.trim())) {
                       return 'Format email tidak valid';
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 24),
-
                 ElevatedButton(
-                  onPressed: _sendResetCode,
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('Kirim Kode Reset'),
-                      SizedBox(width: 8),
-                      Icon(Icons.send_rounded, size: 18),
-                    ],
-                  ),
+                  onPressed: _isLoading ? null : _sendResetLink,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('Kirim Tautan Reset'),
+                            SizedBox(width: 8),
+                            Icon(Icons.send_rounded, size: 18),
+                          ],
+                        ),
                 ),
                 const SizedBox(height: 36),
                 const Divider(color: AppColors.border),
                 const SizedBox(height: 16),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -139,8 +188,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
                       child: const Text(
                         'Kembali ke Masuk',
                         style: TextStyle(

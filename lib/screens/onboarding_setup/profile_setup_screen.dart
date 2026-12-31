@@ -6,10 +6,12 @@ import 'package:ai_calorie_tracker/screens/onboarding_setup/calorie_calculation_
 
 class ProfileSetupScreen extends StatefulWidget {
   final String email;
+  final String initialName;
 
   const ProfileSetupScreen({
     super.key,
-    this.email = 'nadya.putri@email.com',
+    required this.email,
+    this.initialName = '',
   });
 
   @override
@@ -18,10 +20,16 @@ class ProfileSetupScreen extends StatefulWidget {
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  late final TextEditingController _nameController;
   final _ageController = TextEditingController();
   final _heightController = TextEditingController();
   final _weightController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialName);
+  }
 
   String _selectedGender = 'Wanita';
   String _selectedActivity = 'Cukup Aktif';

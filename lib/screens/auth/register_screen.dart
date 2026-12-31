@@ -3,6 +3,7 @@ import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/widgets/auth_header.dart';
 import 'package:ai_calorie_tracker/screens/auth/login_screen.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/profile_setup_screen.dart';
+import 'package:ai_calorie_tracker/services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -19,7 +20,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
-  bool _agreeTerms = true;
+  bool _agreeTerms = false;
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
   @override
   void dispose() {
@@ -30,26 +35,61 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
+    if (_isLoading) return;
+
     if (!_agreeTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Harap setujui Syarat & Ketentuan terlebih dahulu.'),
+          content: Text(
+            'Harap setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
       return;
     }
 
-    if (_formKey.currentState!.validate()) {
-      Navigator.push(
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final name = _nameController.text.trim();
+      final email = _emailController.text.trim();
+      await AuthService.instance.registerWithEmail(
+        name: name,
+        email: email,
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
           builder: (_) => ProfileSetupScreen(
-            email: _emailController.text.trim(),
+            email: email,
+            initialName: name,
           ),
         ),
+        (route) => false,
       );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage =
+            'Gagal mendaftarkan akun. Periksa koneksi internet Anda.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -67,8 +107,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 const AuthHeader(showBackButton: true),
                 const SizedBox(height: 24),
-
-                // Judul & Subjudul
                 const Text(
                   'Buat Akun Baru',
                   style: TextStyle(
@@ -87,9 +125,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 28),
-
-                // Input Nama Lengkap
+                const SizedBox(height: 24),
+                if (_errorMessage != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.dangerLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.dangerRed,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _errorMessage!,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.dangerRed,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 const Text(
                   'Nama Lengkap',
                   style: TextStyle(
@@ -101,6 +168,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
+                  enabled: !_isLoading,
                   keyboardType: TextInputType.name,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
@@ -115,12 +183,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Nama lengkap wajib diisi';
                     }
+                    if (value.trim().length > 100) {
+                      return 'Nama maksimal 100 karakter';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 18),
-
-                // Input Email
                 const Text(
                   'Alamat Email',
                   style: TextStyle(
@@ -132,6 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _emailController,
+                  enabled: !_isLoading,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
@@ -146,16 +216,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Alamat email wajib diisi';
                     }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                        .hasMatch(value.trim())) {
+                    if (!_emailRegex.hasMatch(value.trim())) {
                       return 'Masukkan format email yang valid';
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 18),
-
-                // Input Kata Sandi
                 const Text(
                   'Kata Sandi',
                   style: TextStyle(
@@ -167,6 +234,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _passwordController,
+                  enabled: !_isLoading,
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -177,6 +245,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       size: 20,
                     ),
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword
+                          ? 'Tampilkan kata sandi'
+                          : 'Sembunyikan kata sandi',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined
@@ -199,8 +270,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 18),
-
-                // Konfirmasi Kata Sandi
                 const Text(
                   'Konfirmasi Kata Sandi',
                   style: TextStyle(
@@ -212,6 +281,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _confirmPasswordController,
+                  enabled: !_isLoading,
                   obscureText: _obscureConfirm,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _handleRegister(),
@@ -223,6 +293,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       size: 20,
                     ),
                     suffixIcon: IconButton(
+                      tooltip: _obscureConfirm
+                          ? 'Tampilkan konfirmasi kata sandi'
+                          : 'Sembunyikan konfirmasi kata sandi',
                       icon: Icon(
                         _obscureConfirm
                             ? Icons.visibility_off_outlined
@@ -248,27 +321,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 18),
-
-                // Checkbox Syarat & Ketentuan
                 Row(
                   children: [
-                    SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: Checkbox(
-                        value: _agreeTerms,
-                        activeColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        onChanged: (val) {
-                          setState(() {
-                            _agreeTerms = val ?? false;
-                          });
-                        },
+                    Checkbox(
+                      value: _agreeTerms,
+                      activeColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
                       ),
+                      onChanged: _isLoading
+                          ? null
+                          : (val) {
+                              setState(() {
+                                _agreeTerms = val ?? false;
+                              });
+                            },
                     ),
-                    const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
                         'Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi.',
@@ -281,84 +349,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-
-                // Tombol Daftar Utama
                 ElevatedButton(
-                  onPressed: _handleRegister,
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Daftar & Lanjutkan',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                  onPressed: _isLoading ? null : _handleRegister,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Daftar & Lanjutkan',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Icon(Icons.arrow_forward_rounded, size: 20),
+                          ],
                         ),
-                      ),
-                      SizedBox(width: 8),
-                      Icon(Icons.arrow_forward_rounded, size: 20),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Pembatas ATAU
-                const Row(
-                  children: [
-                    Expanded(child: Divider(color: AppColors.border)),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 14),
-                      child: Text(
-                        'atau daftar dengan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: AppColors.border)),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Tombol Daftar dengan Google
-                OutlinedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Fitur Daftar Google akan segera hadir!'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.border, width: 1.2),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.g_mobiledata_rounded,
-                        size: 28,
-                        color: AppColors.primary,
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Daftar dengan Google',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 32),
-
-                // Link ke Halaman Login
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -369,15 +386,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                        );
-                      },
+                    TextButton(
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const LoginScreen(),
+                                ),
+                              );
+                            },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        minimumSize: const Size(48, 36),
+                      ),
                       child: const Text(
                         'Masuk',
                         style: TextStyle(
