@@ -1,6 +1,12 @@
+import 'dart:typed_data';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
+import 'package:ai_calorie_tracker/core/app_config.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
+import 'package:ai_calorie_tracker/services/api_client.dart';
+import 'package:ai_calorie_tracker/services/auth_service.dart';
+import 'package:ai_calorie_tracker/services/permission_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -11,6 +17,7 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  final ImagePicker _picker = ImagePicker();
   late TextEditingController _nameController;
   late TextEditingController _ageController;
   late TextEditingController _heightController;
@@ -18,6 +25,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   late String _selectedGender;
   late String _selectedActivity;
+  String? _photoUrl;
+  Uint8List? _selectedPhotoBytes;
+  String? _selectedPhotoFilename;
+  String _selectedPhotoMime = 'image/jpeg';
+  bool _isSaving = false;
   bool _isInitialized = false;
 
   final List<_ActivityItem> _activities = const [
@@ -54,6 +66,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       );
       _selectedGender = profile.gender;
       _selectedActivity = profile.activityLevel;
+      _photoUrl = profile.photoUrl;
       _isInitialized = true;
     }
   }
@@ -67,17 +80,145 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  void _saveChanges() {
-    if (_formKey.currentState!.validate()) {
-      AppStateScope.of(context).saveEditedProfile(
+  Future<void> _showPhotoSourcePicker() async {
+    if (_isSaving) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Pilih dari Galeri'),
+                  subtitle: const Text('Menggunakan Android Photo Picker'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickProfilePhoto(ImageSource.gallery);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Ambil Foto dengan Kamera'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickProfilePhoto(ImageSource.camera);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickProfilePhoto(ImageSource source) async {
+    if (source == ImageSource.camera) {
+      final granted = await PermissionService.instance.ensureCameraPermission(
+        context,
+      );
+      if (!granted || !mounted) return;
+    }
+
+    try {
+      final XFile? file = await _picker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (file == null) return;
+
+      final bytes = await file.readAsBytes();
+      if (bytes.lengthInBytes > 5 * 1024 * 1024) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ukuran foto profil maksimal 5 MB.'),
+            backgroundColor: AppColors.dangerRed,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      final lower = file.name.toLowerCase();
+      final mime = lower.endsWith('.png')
+          ? 'image/png'
+          : lower.endsWith('.webp')
+          ? 'image/webp'
+          : 'image/jpeg';
+
+      if (!mounted) return;
+      setState(() {
+        _selectedPhotoBytes = bytes;
+        _selectedPhotoFilename = file.name;
+        _selectedPhotoMime = mime;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal memilih foto profil. Silakan coba lagi.'),
+          backgroundColor: AppColors.dangerRed,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _saveChanges() async {
+    if (!_formKey.currentState!.validate() || _isSaving) return;
+
+    setState(() => _isSaving = true);
+    String? uploadedPhotoUrl = _photoUrl;
+
+    try {
+      if (_selectedPhotoBytes != null &&
+          AppConfig.isBackendConfigured &&
+          AuthService.instance.isSignedIn) {
+        final uploadRes = await ApiClient.instance.uploadImage(
+          bytes: _selectedPhotoBytes!,
+          filename: _selectedPhotoFilename ?? 'profile.jpg',
+          mimeType: _selectedPhotoMime,
+          isProfile: true,
+        );
+        final uploadData = (uploadRes['data'] as Map<String, dynamic>?) ?? {};
+        final remoteUrl = (uploadData['imageUrl'] as String?) ?? '';
+        if (remoteUrl.isNotEmpty) {
+          uploadedPhotoUrl = remoteUrl;
+        }
+      }
+
+      if (!mounted) return;
+      await AppStateScope.of(context).saveEditedProfile(
         name: _nameController.text.trim(),
         age: int.parse(_ageController.text.trim()),
         gender: _selectedGender,
-        heightCm: double.parse(_heightController.text.trim()),
-        weightKg: double.parse(_weightController.text.trim()),
+        heightCm: double.parse(
+          _heightController.text.replaceAll(',', '.').trim(),
+        ),
+        weightKg: double.parse(
+          _weightController.text.replaceAll(',', '.').trim(),
+        ),
         activityLevel: _selectedActivity,
+        photoUrl: uploadedPhotoUrl,
       );
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Perubahan profil dan target kalori berhasil disimpan!'),
@@ -86,6 +227,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
       );
       Navigator.pop(context);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.dangerRed,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal menyimpan perubahan profil. Coba lagi.'),
+          backgroundColor: AppColors.dangerRed,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -142,64 +305,82 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Center(
                   child: Column(
                     children: [
-                      Stack(
-                        children: [
-                          Container(
-                            width: 82,
-                            height: 82,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.primary,
-                                width: 2,
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                initialLetter,
-                                style: const TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              width: 28,
-                              height: 28,
+                      GestureDetector(
+                        onTap: _showPhotoSourcePicker,
+                        child: Stack(
+                          children: [
+                            Container(
+                              width: 82,
+                              height: 82,
+                              clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
-                                color: AppColors.primary,
+                                color: AppColors.primaryLight,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white,
+                                  color: AppColors.primary,
                                   width: 2,
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.camera_alt_rounded,
-                                size: 14,
-                                color: Colors.white,
+                              child: _selectedPhotoBytes != null
+                                  ? Image.memory(
+                                      _selectedPhotoBytes!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : (_photoUrl != null && _photoUrl!.isNotEmpty)
+                                  ? Image.network(
+                                      _photoUrl!,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) =>
+                                              Center(
+                                                child: Text(
+                                                  initialLetter,
+                                                  style: const TextStyle(
+                                                    fontSize: 30,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: AppColors.primary,
+                                                  ),
+                                                ),
+                                              ),
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        initialLetter,
+                                        style: const TextStyle(
+                                          fontSize: 30,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Pemilih foto galeri akan diaktifkan bersama kamera di Tahap 7',
-                              ),
-                            ),
-                          );
-                        },
+                      TextButton(
+                        onPressed: _isSaving ? null : _showPhotoSourcePicker,
                         child: const Text(
                           'Ubah Foto Profil',
                           style: TextStyle(
@@ -457,9 +638,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                 // Tombol Simpan Perubahan
                 ElevatedButton.icon(
-                  onPressed: _saveChanges,
-                  icon: const Icon(Icons.save_outlined, size: 20),
-                  label: const Text('Simpan Perubahan'),
+                  onPressed: _isSaving ? null : _saveChanges,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.save_outlined, size: 20),
+                  label: Text(
+                    _isSaving ? 'Menyimpan...' : 'Simpan Perubahan',
+                  ),
                 ),
               ],
             ),

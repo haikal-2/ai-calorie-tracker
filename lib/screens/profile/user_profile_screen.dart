@@ -6,6 +6,8 @@ import 'package:ai_calorie_tracker/screens/auth/login_screen.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/weight_goal_screen.dart';
 import 'package:ai_calorie_tracker/screens/profile/edit_profile_screen.dart';
 import 'package:ai_calorie_tracker/services/auth_service.dart';
+import 'package:ai_calorie_tracker/services/notification_service.dart';
+import 'package:ai_calorie_tracker/services/permission_service.dart';
 
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({super.key});
@@ -14,6 +16,32 @@ class UserProfileScreen extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (_) => const _ChangePasswordDialog(),
+    );
+  }
+
+  Future<void> _handleReminderToggle(BuildContext context, AppState state) async {
+    final willEnable = !state.reminderEnabled;
+
+    if (willEnable) {
+      final granted = await PermissionService.instance
+          .ensureNotificationPermission(context);
+      if (!granted || !context.mounted) return;
+    }
+
+    await state.toggleReminder();
+    await NotificationService.instance.syncReminderState(state.reminderEnabled);
+
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          state.reminderEnabled
+              ? 'Pengingat makan & minum diaktifkan (07:30, 12:30, 15:00, 18:30).'
+              : 'Pengingat makan & minum dinonaktifkan.',
+        ),
+        backgroundColor: AppColors.primary,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -144,21 +172,39 @@ class UserProfileScreen extends StatelessWidget {
                   Container(
                     width: 58,
                     height: 58,
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.primary, width: 1.5),
                     ),
-                    child: Center(
-                      child: Text(
-                        initialLetter,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
+                    child: (profile.photoUrl != null &&
+                            profile.photoUrl!.isNotEmpty)
+                        ? Image.network(
+                            profile.photoUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Center(
+                              child: Text(
+                                initialLetter,
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: Text(
+                              initialLetter,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -380,7 +426,7 @@ class UserProfileScreen extends StatelessWidget {
 
                   // Pengingat Makan & Minum
                   InkWell(
-                    onTap: state.toggleReminder,
+                    onTap: () => _handleReminderToggle(context, state),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(

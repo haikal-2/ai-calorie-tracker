@@ -5,6 +5,7 @@ import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_config.dart';
 import 'package:ai_calorie_tracker/screens/main_app/calorie_estimation_screen.dart';
 import 'package:ai_calorie_tracker/services/api_client.dart';
+import 'package:ai_calorie_tracker/services/permission_service.dart';
 
 class AiScanScreen extends StatefulWidget {
   const AiScanScreen({super.key});
@@ -26,6 +27,13 @@ class _AiScanScreenState extends State<AiScanScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     setState(() => _errorMessage = null);
+
+    if (source == ImageSource.camera) {
+      final granted = await PermissionService.instance.ensureCameraPermission(
+        context,
+      );
+      if (!granted || !mounted) return;
+    }
 
     try {
       final XFile? file = await _picker.pickImage(

@@ -3,10 +3,12 @@ import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/core/app_theme.dart';
 import 'package:ai_calorie_tracker/screens/auth/splash_screen.dart';
 import 'package:ai_calorie_tracker/services/auth_service.dart';
+import 'package:ai_calorie_tracker/services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AuthService.instance.tryInitialize();
+  await NotificationService.instance.initialize();
   runApp(AICalorieTrackerApp());
 }
 
