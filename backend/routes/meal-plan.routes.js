@@ -9,54 +9,51 @@ const {
   deleteMealPlan,
 } = require("../services/meal-plan.service");
 
-router.get("/", verifyToken, async (req, res) => {
+router.get("/", verifyToken, async (req, res, next) => {
   try {
     const data = await getMealPlans(req.user.uid);
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    return next(error);
   }
 });
 
-router.post("/", verifyToken, async (req, res) => {
+router.post("/", verifyToken, async (req, res, next) => {
   try {
     const data = await createMealPlan(req.user.uid, req.body);
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Meal plan berhasil dibuat",
       data,
     });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    return next(error);
   }
 });
 
-router.patch("/:mealPlanId", verifyToken, async (req, res) => {
+router.patch("/:mealPlanId", verifyToken, async (req, res, next) => {
   try {
     const data = await updateMealPlan(
       req.user.uid,
       req.params.mealPlanId,
       req.body
     );
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Meal plan berhasil diperbarui",
       data,
     });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    return next(error);
   }
 });
 
-router.delete("/:mealPlanId", verifyToken, async (req, res) => {
+router.delete("/:mealPlanId", verifyToken, async (req, res, next) => {
   try {
-    const data = await deleteMealPlan(
-      req.user.uid,
-      req.params.mealPlanId
-    );
-    res.status(200).json(data);
+    const data = await deleteMealPlan(req.user.uid, req.params.mealPlanId);
+    return res.status(200).json(data);
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    return next(error);
   }
 });
 

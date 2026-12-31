@@ -2,8 +2,12 @@
 require("dotenv").config();
 
 const express = require("express");
+const helmet = require("helmet");
+const cors = require("cors");
+const rateLimit = require("express-rate-limit");
 
 const { verifyToken } = require("./middleware/auth.middleware");
+const { errorHandler } = require("./middleware/error.middleware");
 
 const userRoutes = require("./routes/user.routes");
 const dailyTargetRoutes = require("./routes/daily-target.routes");
@@ -17,9 +21,63 @@ const recommendationRoutes = require("./routes/recommendation.routes");
 const uploadRoutes = require("./routes/upload.routes");
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json());
+app.set("trust proxy", 1);
+
+// SECURITY HEADERS
+app.use(helmet());
+
+// CORS (mobile native clients send no Origin; web origins must be explicitly allowed)
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(
+        Object.assign(new Error("Origin tidak diizinkan oleh kebijakan CORS"), {
+          statusCode: 403,
+        })
+      );
+    },
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+// PAYLOAD LIMIT
+app.use(express.json({ limit: "100kb" }));
+
+// RATE LIMITING
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Terlalu banyak permintaan, silakan coba lagi beberapa saat lagi",
+  },
+});
+
+const heavyEndpointLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Batas unggah/analisis AI tercapai, silakan coba lagi nanti",
+  },
+});
+
+app.use("/api", generalLimiter);
 
 // ROOT
 app.get("/", (req, res) => {
@@ -60,15 +118,29 @@ app.use("/api/water-logs", waterLogRoutes);
 app.use("/api/meal-plans", mealPlanRoutes);
 
 // AI RESULTS
-app.use("/api/ai-results", aiResultRoutes);
+app.use("/api/ai-results", heavyEndpointLimiter, aiResultRoutes);
 
 // RECOMMENDATIONS
 app.use("/api/recommendations", recommendationRoutes);
 
 // IMAGE UPLOAD
-app.use("/api/uploads", uploadRoutes);
+app.use("/api/uploads", heavyEndpointLimiter, uploadRoutes);
 
-// SERVER
-app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
+// 404 FALLBACK
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Endpoint tidak ditemukan",
+  });
 });
+
+// CENTRALIZED ERROR HANDLER
+app.use(errorHandler);
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server berjalan pada port ${PORT}`);
+  });
+}
+
+module.exports = app;

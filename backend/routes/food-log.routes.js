@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -11,7 +10,6 @@ const {
   deleteFoodLog,
 } = require("../services/food-log.service");
 
-// Mengubah tanggal dari JSON menjadi JavaScript Date
 function normalizeConsumedAt(data) {
   const normalized = { ...data };
 
@@ -28,80 +26,49 @@ function normalizeConsumedAt(data) {
   return normalized;
 }
 
-// MEMBACA FOOD LOG
-router.get("/", verifyToken, async (req, res) => {
+router.get("/", verifyToken, async (req, res, next) => {
   try {
     const result = await getFoodLogs(req.user.uid);
-
-    res.status(200).json({
-      success: true,
-      data: result,
-    });
+    return res.status(200).json({ success: true, data: result });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return next(error);
   }
 });
 
-// MEMBUAT FOOD LOG MANUAL
-router.post("/", verifyToken, async (req, res) => {
+router.post("/", verifyToken, async (req, res, next) => {
   try {
     const foodData = normalizeConsumedAt(req.body);
     const result = await createFoodLog(req.user.uid, foodData);
-
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Food log berhasil dibuat",
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return next(error);
   }
 });
 
-// MEMPERBARUI FOOD LOG
-router.patch("/:logId", verifyToken, async (req, res) => {
+router.patch("/:logId", verifyToken, async (req, res, next) => {
   try {
     const updates = normalizeConsumedAt(req.body);
-
-    const result = await updateFoodLog(
-      req.user.uid,
-      req.params.logId,
-      updates
-    );
-
-    res.status(200).json({
+    const result = await updateFoodLog(req.user.uid, req.params.logId, updates);
+    return res.status(200).json({
       success: true,
       message: "Food log berhasil diperbarui",
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return next(error);
   }
 });
 
-// MENGHAPUS FOOD LOG
-router.delete("/:logId", verifyToken, async (req, res) => {
+router.delete("/:logId", verifyToken, async (req, res, next) => {
   try {
-    const result = await deleteFoodLog(
-      req.user.uid,
-      req.params.logId
-    );
-
-    res.status(200).json(result);
+    const result = await deleteFoodLog(req.user.uid, req.params.logId);
+    return res.status(200).json(result);
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return next(error);
   }
 });
 
