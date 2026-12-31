@@ -1,9 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/widgets/auth_header.dart';
 import 'package:ai_calorie_tracker/screens/auth/login_screen.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/profile_setup_screen.dart';
 import 'package:ai_calorie_tracker/services/auth_service.dart';
+import 'package:ai_calorie_tracker/services/legal_launcher.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -23,11 +25,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _agreeTerms = false;
   bool _isLoading = false;
   String? _errorMessage;
+  late final TapGestureRecognizer _termsRecognizer;
+  late final TapGestureRecognizer _privacyRecognizer;
 
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
   @override
+  void initState() {
+    super.initState();
+    _termsRecognizer = TapGestureRecognizer()
+      ..onTap = () => LegalLauncher.openTerms(context);
+    _privacyRecognizer = TapGestureRecognizer()
+      ..onTap = () => LegalLauncher.openPrivacyPolicy(context);
+  }
+
+  @override
   void dispose() {
+    _termsRecognizer.dispose();
+    _privacyRecognizer.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -337,12 +352,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               });
                             },
                     ),
-                    const Expanded(
-                      child: Text(
-                        'Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.45,
+                            color: AppColors.textSecondary,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Saya menyetujui '),
+                            TextSpan(
+                              text: 'Syarat & Ketentuan',
+                              recognizer: _termsRecognizer,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            const TextSpan(text: ' serta '),
+                            TextSpan(
+                              text: 'Kebijakan Privasi',
+                              recognizer: _privacyRecognizer,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            const TextSpan(text: '.'),
+                          ],
                         ),
                       ),
                     ),
