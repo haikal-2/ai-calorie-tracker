@@ -271,25 +271,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 // Header
                 Row(
                   children: [
-                    InkWell(
-                      onTap: () => Navigator.pop(context),
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 19,
-                          color: AppColors.textPrimary,
-                        ),
+                    IconButton(
+                      tooltip: 'Kembali',
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        backgroundColor: AppColors.surface,
+                        side: const BorderSide(color: AppColors.border),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     const Text(
                       'Edit Profil',
                       style: TextStyle(
