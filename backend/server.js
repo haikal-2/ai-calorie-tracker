@@ -11,6 +11,7 @@ const { errorHandler } = require("./middleware/error.middleware");
 const logger = require("./utils/logger");
 
 const userRoutes = require("./routes/user.routes");
+const accountRoutes = require("./routes/account.routes");
 const dailyTargetRoutes = require("./routes/daily-target.routes");
 const dailySummaryRoutes = require("./routes/daily-summary.routes");
 const foodLogRoutes = require("./routes/food-log.routes");
@@ -97,8 +98,9 @@ app.get("/api/auth/verify", verifyToken, (req, res) => {
   });
 });
 
-// USER PROFILE
+// USER PROFILE & ACCOUNT DELETION
 app.use("/api/users/profile", userRoutes);
+app.use("/api/users/account", accountRoutes);
 
 // DAILY TARGET
 app.use("/api/daily-target", dailyTargetRoutes);
