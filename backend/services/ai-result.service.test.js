@@ -122,3 +122,27 @@ test("Menolak kalori negatif", async () => {
     /calories harus/
   );
 });
+
+test("Menolak imageUrl non-Cloudinary atau non-HTTPS", async () => {
+  await assert.rejects(
+    createAIResult(testUid, {
+      ...sampleAIResult,
+      imageUrl: "javascript:alert(1)",
+    }),
+    /URL HTTPS Cloudinary/
+  );
+  await assert.rejects(
+    createAIResult(testUid, {
+      ...sampleAIResult,
+      imageUrl: "http://res.cloudinary.com/demo/image/upload/food.jpg",
+    }),
+    /URL HTTPS Cloudinary/
+  );
+  await assert.rejects(
+    createAIResult(testUid, {
+      ...sampleAIResult,
+      imageUrl: "https://evil.example.com/food.jpg",
+    }),
+    /URL HTTPS Cloudinary/
+  );
+});

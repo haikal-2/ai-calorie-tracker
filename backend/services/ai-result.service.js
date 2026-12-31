@@ -48,6 +48,9 @@ function validateNumberRange(value, field, min, max, strictMin = false) {
   }
 }
 
+const CLOUDINARY_HTTPS_URL_REGEX =
+  /^https:\/\/res\.cloudinary\.com\/[a-zA-Z0-9_-]+\/image\/upload\/.+$/;
+
 function validateAIResult(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("Data hasil AI tidak valid");
@@ -77,8 +80,11 @@ function validateAIResult(data) {
     }
   }
 
-  if (typeof data.imageUrl !== "string" || !data.imageUrl.trim()) {
-    throw new Error("imageUrl wajib berupa teks");
+  if (
+    typeof data.imageUrl !== "string" ||
+    !CLOUDINARY_HTTPS_URL_REGEX.test(data.imageUrl.trim())
+  ) {
+    throw new Error("imageUrl wajib berupa URL HTTPS Cloudinary yang valid");
   }
 
   if (typeof data.predictedFood !== "string" || !data.predictedFood.trim()) {

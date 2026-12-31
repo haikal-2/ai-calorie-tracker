@@ -63,6 +63,15 @@ describe("Food Log Service", () => {
 
     assert.ok(testLogId);
     assert.equal(result.foodName, "Nasi Goreng");
+
+    const summarySnap = await db
+      .collection("users")
+      .doc(TEST_UID)
+      .collection("daily_summaries")
+      .doc("2026-12-24")
+      .get();
+    assert.equal(summarySnap.exists, true);
+    assert.equal(summarySnap.data().totalCalories, 300);
   });
 
   it("Berhasil membaca catatan makanan", async () => {

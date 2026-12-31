@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -6,21 +5,18 @@ const { verifyToken } = require("../middleware/auth.middleware");
 
 const {
   getDailySummary,
-  saveDailySummary,
+  recalculateDailySummary,
+  getDailySummaryHistory,
 } = require("../services/daily-summary.service");
 
-// GET: Membaca ringkasan harian
-router.get("/", verifyToken, async (req, res) => {
+// GET: Membaca ringkasan harian (dihitung server jika belum ada)
+router.get("/", verifyToken, async (req, res, next) => {
   try {
     const { date } = req.query;
 
-    const result = await getDailySummary(req.user.uid, date);
-
+    let result = await getDailySummary(req.user.uid, date);
     if (!result) {
-      return res.status(404).json({
-        success: false,
-        message: "Ringkasan harian tidak ditemukan",
-      });
+      result = await recalculateDailySummary(req.user.uid, date);
     }
 
     return res.status(200).json({
@@ -29,35 +25,30 @@ router.get("/", verifyToken, async (req, res) => {
       data: result,
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return next(error);
   }
 });
 
-// POST: Membuat atau menyimpan ringkasan harian
-router.post("/", verifyToken, async (req, res) => {
+// GET: Membaca riwayat ringkasan harian (mis. 7 hari terakhir)
+router.get("/history", verifyToken, async (req, res, next) => {
   try {
-    const { date, ...summaryData } = req.body;
-
-    const result = await saveDailySummary(
-      req.user.uid,
-      date,
-      summaryData
-    );
-
+    const result = await getDailySummaryHistory(req.user.uid, req.query.days);
     return res.status(200).json({
       success: true,
-      message: "Ringkasan harian berhasil disimpan",
       data: result,
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return next(error);
   }
+});
+
+// POST diblokir untuk klien langsung — ringkasan harian dihitung otomatis dari food_logs
+router.post("/", verifyToken, (req, res) => {
+  return res.status(403).json({
+    success: false,
+    message:
+      "Ringkasan harian dihitung otomatis oleh server dari food_logs dan tidak dapat ditulis langsung oleh klien",
+  });
 });
 
 module.exports = router;

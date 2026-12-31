@@ -1,5 +1,6 @@
 
 const { db } = require("../config/firebase");
+const { recalculateDailySummary } = require("./daily-summary.service");
 
 const usersCollection = db.collection("users");
 
@@ -134,6 +135,7 @@ async function createFoodLog(uid, foodData) {
     .doc();
 
   await foodLogRef.set(data);
+  await recalculateDailySummary(uid, data.localDate);
 
   return {
     logId: foodLogRef.id,
@@ -221,6 +223,11 @@ async function updateFoodLog(uid, logId, updates) {
     updatedAt: new Date(),
   });
 
+  await recalculateDailySummary(uid, foodData.localDate);
+  if (existingData.localDate && existingData.localDate !== foodData.localDate) {
+    await recalculateDailySummary(uid, existingData.localDate);
+  }
+
   const updatedSnapshot = await foodLogRef.get();
 
   return {
@@ -246,7 +253,12 @@ async function deleteFoodLog(uid, logId) {
     throw new Error("Catatan makanan tidak ditemukan");
   }
 
+  const existingData = snapshot.data();
   await foodLogRef.delete();
+
+  if (existingData && existingData.localDate) {
+    await recalculateDailySummary(uid, existingData.localDate);
+  }
 
   return {
     success: true,

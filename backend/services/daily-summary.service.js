@@ -1,4 +1,3 @@
-
 const { db } = require("../config/firebase");
 
 const usersCollection = db.collection("users");
@@ -81,7 +80,7 @@ async function getDailySummary(uid, date) {
   };
 }
 
-// Membuat atau memperbarui ringkasan harian
+// Membuat atau memperbarui ringkasan harian (hanya untuk pemanggilan internal server)
 async function saveDailySummary(uid, date, summaryData) {
   if (!uid) {
     throw new Error("UID pengguna wajib diisi");
@@ -95,15 +94,14 @@ async function saveDailySummary(uid, date, summaryData) {
     .collection("daily_summaries")
     .doc(date);
 
-  const snapshot = await summaryRef.get();
   const now = new Date();
 
   const summary = {
     date,
-    ...summaryData,
-    ...(snapshot.exists
-      ? { ...snapshot.data(), ...summaryData, date }
-      : summaryData),
+    totalCalories: summaryData.totalCalories,
+    totalProtein: summaryData.totalProtein,
+    totalCarbs: summaryData.totalCarbs,
+    totalFat: summaryData.totalFat,
     updatedAt: now,
   };
 
@@ -112,7 +110,63 @@ async function saveDailySummary(uid, date, summaryData) {
   return summary;
 }
 
+// Menghitung ulang ringkasan harian secara otomatis dari food_logs (authoritative server-side)
+async function recalculateDailySummary(uid, date) {
+  if (!uid) {
+    throw new Error("UID pengguna wajib diisi");
+  }
+
+  validateDate(date);
+
+  const snapshot = await usersCollection
+    .doc(uid)
+    .collection("food_logs")
+    .where("localDate", "==", date)
+    .get();
+
+  let totalCalories = 0;
+  let totalProtein = 0;
+  let totalCarbs = 0;
+  let totalFat = 0;
+
+  for (const doc of snapshot.docs) {
+    const item = doc.data();
+    totalCalories += Number(item.calories) || 0;
+    totalProtein += Number(item.protein) || 0;
+    totalCarbs += Number(item.carbs) || 0;
+    totalFat += Number(item.fat) || 0;
+  }
+
+  return saveDailySummary(uid, date, {
+    totalCalories: Math.round(totalCalories * 100) / 100,
+    totalProtein: Math.round(totalProtein * 100) / 100,
+    totalCarbs: Math.round(totalCarbs * 100) / 100,
+    totalFat: Math.round(totalFat * 100) / 100,
+  });
+}
+
+// Membaca riwayat ringkasan harian (maksimal 31 hari terakhir)
+async function getDailySummaryHistory(uid, days = 7) {
+  if (!uid) {
+    throw new Error("UID pengguna wajib diisi");
+  }
+  const safeDays = Math.min(Math.max(parseInt(days, 10) || 7, 1), 31);
+  const snapshot = await usersCollection
+    .doc(uid)
+    .collection("daily_summaries")
+    .orderBy("date", "desc")
+    .limit(safeDays)
+    .get();
+
+  return snapshot.docs.map((doc) => ({
+    date: doc.id,
+    ...doc.data(),
+  }));
+}
+
 module.exports = {
   getDailySummary,
   saveDailySummary,
+  recalculateDailySummary,
+  getDailySummaryHistory,
 };
