@@ -6,6 +6,26 @@ import 'package:ai_calorie_tracker/widgets/sync_status_banner.dart';
 class ProgressTrackingScreen extends StatelessWidget {
   const ProgressTrackingScreen({super.key});
 
+  static double calculateProgressRatio({
+    required double initialKg,
+    required double currentKg,
+    required double targetKg,
+  }) {
+    final double targetDelta = targetKg - initialKg;
+    if (targetDelta.abs() < 0.05) {
+      return (currentKg - targetKg).abs() <= 0.5 ? 1.0 : 0.0;
+    }
+    final double currentDelta = currentKg - initialKg;
+    return (currentDelta / targetDelta).clamp(0.0, 1.0);
+  }
+
+  static String _formatSignedKg(double value) {
+    final formatted = value.abs().toStringAsFixed(1).replaceAll('.', ',');
+    if (value > 0.04) return '+$formatted';
+    if (value < -0.04) return '-$formatted';
+    return '0,0';
+  }
+
   void _showUpdateWeightDialog(BuildContext context, AppState state) {
     final controller = TextEditingController(
       text: state.profile.weightKg.toStringAsFixed(1),
@@ -63,11 +83,13 @@ class ProgressTrackingScreen extends StatelessWidget {
     final double currentW = state.profile.weightKg;
     final double targetW = state.profile.targetWeightKg;
 
-    final double totalGoalDiff = (initialW - targetW).abs();
-    final double achievedDiff = (initialW - currentW).abs();
-    final double progressRatio = totalGoalDiff > 0
-        ? (achievedDiff / totalGoalDiff).clamp(0.0, 1.0)
-        : 1.0;
+    final double targetDelta = targetW - initialW;
+    final double currentDelta = currentW - initialW;
+    final double progressRatio = calculateProgressRatio(
+      initialKg: initialW,
+      currentKg: currentW,
+      targetKg: targetW,
+    );
     final int percentAchieved = (progressRatio * 100).round();
     final double remainingKg = (currentW - targetW).abs();
 
@@ -216,7 +238,7 @@ class ProgressTrackingScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '-${achievedDiff.toStringAsFixed(1).replaceAll('.', ',')} / -${totalGoalDiff.toStringAsFixed(1).replaceAll('.', ',')} kg',
+                        '${_formatSignedKg(currentDelta)} / ${_formatSignedKg(targetDelta)} kg',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

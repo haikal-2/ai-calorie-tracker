@@ -512,7 +512,10 @@ class UserProfileScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => WeightGoalScreen(profile: profile),
+                          builder: (_) => WeightGoalScreen(
+                            profile: profile,
+                            isEditMode: true,
+                          ),
                         ),
                       );
                     },

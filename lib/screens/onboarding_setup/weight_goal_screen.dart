@@ -7,8 +7,13 @@ import 'package:ai_calorie_tracker/screens/main_app/main_nav_screen.dart';
 
 class WeightGoalScreen extends StatefulWidget {
   final UserProfileModel profile;
+  final bool isEditMode;
 
-  const WeightGoalScreen({super.key, required this.profile});
+  const WeightGoalScreen({
+    super.key,
+    required this.profile,
+    this.isEditMode = false,
+  });
 
   @override
   State<WeightGoalScreen> createState() => _WeightGoalScreenState();
@@ -21,11 +26,13 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
   @override
   void initState() {
     super.initState();
-    final double defaultTarget = widget.profile.weightKg > 55
-        ? widget.profile.weightKg - 5
-        : widget.profile.weightKg;
+    final double defaultTarget = widget.isEditMode
+        ? widget.profile.targetWeightKg
+        : (widget.profile.weightKg > 55
+            ? widget.profile.weightKg - 5
+            : widget.profile.weightKg);
     _targetWeightController = TextEditingController(
-      text: defaultTarget.toStringAsFixed(0),
+      text: defaultTarget.toStringAsFixed(1),
     );
   }
 
@@ -40,14 +47,28 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
       widget.profile.targetWeightKg = double.parse(
         _targetWeightController.text.replaceAll(',', '.').trim(),
       );
-      await AppStateScope.of(context).updateProfile(widget.profile);
+      await AppStateScope.of(context).updateProfile(
+        widget.profile,
+        isOnboarding: !widget.isEditMode,
+      );
 
       if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const MainNavScreen()),
-        (route) => false,
-      );
+      if (widget.isEditMode) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Target berat badan berhasil diperbarui!'),
+            backgroundColor: AppColors.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        Navigator.pop(context);
+      } else {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const MainNavScreen()),
+          (route) => false,
+        );
+      }
     }
   }
 
@@ -87,9 +108,9 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SetupHeader(
+                SetupHeader(
                   title: 'Target Berat Badan',
-                  stepText: 'Langkah 3/3',
+                  stepText: widget.isEditMode ? 'Edit Target' : 'Langkah 3/3',
                 ),
                 const SizedBox(height: 20),
                 Expanded(
@@ -346,12 +367,16 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                 const SizedBox(height: 14),
                 ElevatedButton(
                   onPressed: _finishSetup,
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Simpan & Masuk Dashboard'),
-                      SizedBox(width: 8),
-                      Icon(Icons.check_rounded, size: 20),
+                      Text(
+                        widget.isEditMode
+                            ? 'Simpan Target'
+                            : 'Simpan & Masuk Dashboard',
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.check_rounded, size: 20),
                     ],
                   ),
                 ),
