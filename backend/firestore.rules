@@ -59,10 +59,11 @@ service cloud.firestore {
 
         return d.uid == uid
           && nonEmptyString(d.name)
+          && d.name.size() <= 100
           && nonEmptyString(d.email)
-          && d.dateOfBirth is timestamp
+          && (d.dateOfBirth == null || d.dateOfBirth is timestamp)
           && d.age is int
-          && d.age >= 0
+          && d.age >= 10
           && d.age <= 120
           && nonEmptyString(d.gender)
           && d.heightCm is number
@@ -71,6 +72,7 @@ service cloud.firestore {
           && d.weightKg is number
           && d.weightKg >= 20
           && d.weightKg <= 500
+          && (!('initialWeightKg' in d) || (d.initialWeightKg is number && d.initialWeightKg >= 20 && d.initialWeightKg <= 500))
           && nonEmptyString(d.activityLevel)
           && nonEmptyString(d.goal)
           && d.targetWeightKg is number
@@ -78,7 +80,9 @@ service cloud.firestore {
           && d.targetWeightKg <= 500
           && d.dailyWaterTargetMl is number
           && d.dailyWaterTargetMl >= 0
-          && d.dailyWaterTargetMl <= 10000;
+          && d.dailyWaterTargetMl <= 10000
+          && (!('photoUrl' in d) || d.photoUrl == null || (d.photoUrl is string && d.photoUrl.matches('^https://.*')))
+          && (!('reminderEnabled' in d) || d.reminderEnabled is bool);
       }
 
       allow read: if isOwner(uid);
@@ -92,9 +96,9 @@ service cloud.firestore {
         ])
         && request.resource.data.keys().hasOnly([
           'uid', 'name', 'email', 'dateOfBirth', 'age',
-          'gender', 'heightCm', 'weightKg', 'activityLevel',
-          'goal', 'targetWeightKg', 'dailyWaterTargetMl',
-          'createdAt', 'updatedAt'
+          'gender', 'heightCm', 'weightKg', 'initialWeightKg',
+          'activityLevel', 'goal', 'targetWeightKg', 'dailyWaterTargetMl',
+          'photoUrl', 'reminderEnabled', 'createdAt', 'updatedAt'
         ])
         && validProfile()
         && request.resource.data.email == request.auth.token.email
@@ -104,9 +108,10 @@ service cloud.firestore {
       allow update: if isOwner(uid)
         && validProfile()
         && changedOnly([
-          'name', 'email', 'gender', 'heightCm', 'weightKg',
+          'name', 'email', 'dateOfBirth', 'age', 'gender',
+          'heightCm', 'weightKg', 'initialWeightKg',
           'activityLevel', 'goal', 'targetWeightKg',
-          'dailyWaterTargetMl', 'updatedAt'
+          'dailyWaterTargetMl', 'photoUrl', 'reminderEnabled', 'updatedAt'
         ])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.updatedAt == request.time;

@@ -52,11 +52,12 @@ router.post("/", verifyToken, async (req, res) => {
       data: profile,
     });
   } catch (error) {
-    const isClientError = [
-      "Profil pengguna sudah tersedia",
-      "Data profil tidak valid",
-      "Data profil tidak boleh kosong",
-    ].includes(error.message) ||
+    const isClientError =
+      error.message === "Profil pengguna sudah tersedia" ||
+      error.message.includes("wajib") ||
+      error.message.includes("tidak valid") ||
+      error.message.includes("tidak boleh kosong") ||
+      error.message.includes("harus berupa") ||
       error.message.startsWith("Field tidak diizinkan:");
 
     return res.status(isClientError ? 400 : 500).json({
@@ -82,11 +83,12 @@ router.patch("/", verifyToken, async (req, res) => {
       data: profile,
     });
   } catch (error) {
-    const isClientError = [
-      "Data perubahan tidak valid",
-      "Tidak ada data yang diperbarui",
-      "Profil pengguna tidak ditemukan",
-    ].includes(error.message) ||
+    const isClientError =
+      error.message === "Profil pengguna tidak ditemukan" ||
+      error.message === "Tidak ada data yang diperbarui" ||
+      error.message.includes("wajib") ||
+      error.message.includes("tidak valid") ||
+      error.message.includes("harus berupa") ||
       error.message.startsWith("Field tidak diizinkan:");
 
     return res.status(isClientError ? 400 : 500).json({
