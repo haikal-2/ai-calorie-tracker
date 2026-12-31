@@ -136,7 +136,10 @@ class _MainNavScreenState extends State<MainNavScreen> {
         }
       },
       child: Scaffold(
-      body: pages[_selectedIndex],
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: pages,
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: AppColors.surface,

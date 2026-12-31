@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
 import 'package:ai_calorie_tracker/core/app_state.dart';
@@ -565,7 +566,8 @@ class _WeightLineChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WeightLineChartPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _WeightLineChartPainter oldDelegate) =>
+      !listEquals(oldDelegate.weights, weights);
 }
 
 class _UpdateWeightDialog extends StatefulWidget {
