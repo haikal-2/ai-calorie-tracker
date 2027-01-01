@@ -7,6 +7,8 @@ class LocalStorageService {
   static final LocalStorageService instance = LocalStorageService._();
 
   static const String _keyPrefix = 'ai_calorie_tracker_v1_';
+  static const String _tourPrefix = 'ai_calorie_tracker_tour_';
+  static const String _pendingTourKey = '${_tourPrefix}pending_new_user';
 
   Future<void> saveJson(String key, Object value) async {
     final prefs = await SharedPreferences.getInstance();
@@ -22,6 +24,28 @@ class LocalStorageService {
     } catch (_) {
       return null;
     }
+  }
+
+  Future<void> setPendingNewUserTour(bool pending) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_pendingTourKey, pending);
+  }
+
+  Future<bool> isPendingNewUserTour() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_pendingTourKey) ?? false;
+  }
+
+  Future<void> setTourCompleted(String userKey, bool completed) async {
+    final prefs = await SharedPreferences.getInstance();
+    final normalized = userKey.trim().toLowerCase();
+    await prefs.setBool('${_tourPrefix}done_$normalized', completed);
+  }
+
+  Future<bool> isTourCompleted(String userKey) async {
+    final prefs = await SharedPreferences.getInstance();
+    final normalized = userKey.trim().toLowerCase();
+    return prefs.getBool('${_tourPrefix}done_$normalized') ?? false;
   }
 
   Future<void> clearAll() async {

@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
+import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/widgets/auth_header.dart';
 import 'package:ai_calorie_tracker/screens/auth/login_screen.dart';
 import 'package:ai_calorie_tracker/screens/onboarding_setup/profile_setup_screen.dart';
@@ -80,6 +81,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: email,
         password: _passwordController.text,
       );
+
+      if (!mounted) return;
+      await AppStateScope.of(context).markNewUserRegistered();
 
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(

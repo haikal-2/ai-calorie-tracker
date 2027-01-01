@@ -237,6 +237,9 @@ class AppState extends ChangeNotifier {
   bool isLoading = false;
   bool isOffline = false;
   bool sessionExpired = false;
+  bool showGuidedTour = false;
+  int _tourTriggerId = 0;
+  int get tourTriggerId => _tourTriggerId;
   String? lastError;
 
   final List<WaterLogEntry> waterLogs = [];
@@ -870,6 +873,56 @@ class AppState extends ChangeNotifier {
     await _saveToLocalCache();
   }
 
+  String get _tourUserKey {
+    final uid = AuthService.instance.currentUser?.uid;
+    if (uid != null && uid.isNotEmpty) return uid;
+    if (profile.email.isNotEmpty) return profile.email;
+    return 'local_default';
+  }
+
+  Future<void> markNewUserRegistered() async {
+    await _storage.setPendingNewUserTour(true);
+    await _storage.setTourCompleted(_tourUserKey, false);
+  }
+
+  Future<void> markExistingUserSignedIn() async {
+    await _storage.setPendingNewUserTour(false);
+    showGuidedTour = false;
+    notifyListeners();
+  }
+
+  Future<void> evaluateGuidedTourEligibility() async {
+    final isPending = await _storage.isPendingNewUserTour();
+    if (!isPending) return;
+
+    final alreadyDone = await _storage.isTourCompleted(_tourUserKey);
+    final hasRecordedData =
+        foodLogs.isNotEmpty || waterLogs.isNotEmpty || weightLogs.length > 1;
+
+    if (alreadyDone || hasRecordedData) {
+      await _storage.setPendingNewUserTour(false);
+      await _storage.setTourCompleted(_tourUserKey, true);
+      showGuidedTour = false;
+    } else {
+      showGuidedTour = true;
+      _tourTriggerId++;
+    }
+    notifyListeners();
+  }
+
+  Future<void> completeGuidedTour() async {
+    showGuidedTour = false;
+    await _storage.setPendingNewUserTour(false);
+    await _storage.setTourCompleted(_tourUserKey, true);
+    notifyListeners();
+  }
+
+  void replayGuidedTour() {
+    showGuidedTour = true;
+    _tourTriggerId++;
+    notifyListeners();
+  }
+
   Future<void> clearSession() async {
     foodLogs.clear();
     waterLogs.clear();
@@ -890,6 +943,7 @@ class AppState extends ChangeNotifier {
     lastError = null;
     sessionExpired = false;
     isOffline = false;
+    showGuidedTour = false;
     await _storage.clearAll();
     notifyListeners();
   }

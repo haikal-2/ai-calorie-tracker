@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ai_calorie_tracker/core/app_colors.dart';
+import 'package:ai_calorie_tracker/core/app_state.dart';
 import 'package:ai_calorie_tracker/widgets/auth_header.dart';
 import 'package:ai_calorie_tracker/screens/auth/forgot_password_screen.dart';
 import 'package:ai_calorie_tracker/screens/auth/register_screen.dart';
@@ -43,6 +44,9 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+
+      if (!mounted) return;
+      await AppStateScope.of(context).markExistingUserSignedIn();
 
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(

@@ -550,6 +550,49 @@ class UserProfileScreen extends StatelessWidget {
                   ),
                   const Divider(height: 18, color: AppColors.border),
 
+                  // Ulangi Panduan Fitur
+                  InkWell(
+                    onTap: () {
+                      state.replayGuidedTour();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Panduan interaktif fitur dimulai.'),
+                          backgroundColor: AppColors.primary,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.help_outline_rounded,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Ulangi Panduan Fitur',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 18, color: AppColors.border),
+
                   // Ubah Kata Sandi
                   InkWell(
                     onTap: () => _showChangePasswordDialog(context),

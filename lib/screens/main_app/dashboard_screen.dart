@@ -13,12 +13,16 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onOpenJournal;
   final VoidCallback onOpenScan;
   final VoidCallback? onOpenProgress;
+  final GlobalKey? calorieCardKey;
+  final GlobalKey? waterAddKey;
 
   const DashboardScreen({
     super.key,
     required this.onOpenJournal,
     required this.onOpenScan,
     this.onOpenProgress,
+    this.calorieCardKey,
+    this.waterAddKey,
   });
 
   String _getFormattedDate() {
@@ -160,6 +164,7 @@ class DashboardScreen extends StatelessWidget {
 
             // Kartu Utama Sisa Kalori & Makro Nutrisi
             Container(
+              key: calorieCardKey,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: AppColors.surface,
@@ -179,29 +184,36 @@ class DashboardScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Sisa Kalori Hari Ini',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      const Expanded(
+                        child: Text(
+                          'Sisa Kalori Hari Ini',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'Target ${UserProfileModel.formatNumber(state.targetCalories)} kcal',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'Target ${UserProfileModel.formatNumber(state.targetCalories)} kcal',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -248,14 +260,18 @@ class DashboardScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Dikonsumsi: ${UserProfileModel.formatNumber(state.consumedCalories)} kcal',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      Expanded(
+                        child: Text(
+                          'Dikonsumsi: ${UserProfileModel.formatNumber(state.consumedCalories)} kcal',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         '$percentConsumed%',
                         style: const TextStyle(
@@ -458,6 +474,7 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                     InkWell(
+                      key: waterAddKey,
                       onTap: () => state.addWater(250),
                       borderRadius: BorderRadius.circular(10),
                       child: Container(

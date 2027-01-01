@@ -8,6 +8,7 @@ import 'package:ai_calorie_tracker/screens/main_app/ai_scan_screen.dart';
 import 'package:ai_calorie_tracker/screens/tracking/progress_tracking_screen.dart';
 import 'package:ai_calorie_tracker/screens/profile/user_profile_screen.dart';
 import 'package:ai_calorie_tracker/services/auth_service.dart';
+import 'package:ai_calorie_tracker/widgets/feature_spotlight_tour.dart';
 
 class MainNavScreen extends StatefulWidget {
   const MainNavScreen({super.key});
@@ -19,15 +20,24 @@ class MainNavScreen extends StatefulWidget {
 class _MainNavScreenState extends State<MainNavScreen> {
   int _selectedIndex = 0;
   bool _sessionDialogOpen = false;
+  int _lastTourTriggerId = -1;
   AppState? _observedState;
+
+  final GlobalKey _calorieCardKey = GlobalKey();
+  final GlobalKey _waterAddKey = GlobalKey();
+  final GlobalKey _journalNavKey = GlobalKey();
+  final GlobalKey _progressNavKey = GlobalKey();
+  final GlobalKey _scanNavKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        AppStateScope.of(context).syncFromBackend();
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final state = AppStateScope.of(context);
+      await state.syncFromBackend();
+      if (!mounted) return;
+      await state.evaluateGuidedTourEligibility();
     });
   }
 
@@ -55,8 +65,16 @@ class _MainNavScreenState extends State<MainNavScreen> {
 
   void _onAppStateChanged() {
     if (!mounted) return;
-    if ((_observedState?.sessionExpired ?? false) && !_sessionDialogOpen) {
+    final state = _observedState;
+    if (state == null) return;
+    if (state.sessionExpired && !_sessionDialogOpen) {
       _showSessionExpiredDialog();
+    }
+    if (state.showGuidedTour && state.tourTriggerId != _lastTourTriggerId) {
+      _lastTourTriggerId = state.tourTriggerId;
+      if (_selectedIndex != 0) {
+        setState(() => _selectedIndex = 0);
+      }
     }
   }
 
@@ -115,13 +133,87 @@ class _MainNavScreenState extends State<MainNavScreen> {
     );
   }
 
+  List<SpotlightTourStep> _buildTourSteps(AppState state) {
+    return [
+      SpotlightTourStep(
+        targetKey: _calorieCardKey,
+        icon: Icons.local_fire_department_rounded,
+        title: 'Pantau Sisa Kalori & Makro',
+        description:
+            'Di sini kamu melihat sisa kalori harian serta progres Protein, Karbohidrat, dan Lemak sesuai targetmu.',
+        actionHint: 'Ketuk kartu kalori untuk lanjut',
+        borderRadius: 20,
+        padding: 4,
+      ),
+      SpotlightTourStep(
+        targetKey: _waterAddKey,
+        icon: Icons.water_drop_rounded,
+        title: 'Catat Air Minum Cepat',
+        description:
+            'Tekan tombol +250 ml ini setiap kali kamu minum satu gelas air putih agar hidrasi harianmu terpantau.',
+        actionHint: 'Ketuk +250 ml untuk langsung mencatat',
+        borderRadius: 12,
+        padding: 6,
+        onTargetTap: () {
+          state.addWater(250);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('+250 ml air putih berhasil dicatat!'),
+              backgroundColor: AppColors.waterBlue,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+      ),
+      SpotlightTourStep(
+        targetKey: _journalNavKey,
+        icon: Icons.menu_book_rounded,
+        title: 'Buka Food Journal',
+        description:
+            'Catat makanan manual, pilih tanggal, serta edit atau hapus catatan berdasarkan waktu makan di tab Journal.',
+        actionHint: 'Ketuk tab Journal untuk membukanya',
+        borderRadius: 14,
+        padding: 4,
+        onTargetTap: () => _changeTab(1),
+      ),
+      SpotlightTourStep(
+        targetKey: _progressNavKey,
+        icon: Icons.trending_up_rounded,
+        title: 'Pantau Progres Berat Badan',
+        description:
+            'Lihat grafik perkembangan berat badanmu, persentase target tercapai, dan perbarui berat badan di tab Progress.',
+        actionHint: 'Ketuk tab Progress untuk membukanya',
+        borderRadius: 14,
+        padding: 4,
+        onTargetTap: () => _changeTab(2),
+      ),
+      SpotlightTourStep(
+        targetKey: _scanNavKey,
+        icon: Icons.camera_alt_rounded,
+        title: 'Scan Foto Makanan dengan AI',
+        description:
+            'Fitur utama! Foto makananmu atau pilih dari galeri untuk menghitung estimasi kalori dan nutrisi otomatis.',
+        actionHint: 'Ketuk tombol Scan untuk mencoba',
+        borderRadius: 28,
+        padding: 6,
+        onTargetTap: () {
+          _changeTab(0);
+          _openAiScan();
+        },
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
     final List<Widget> pages = [
       DashboardScreen(
         onOpenJournal: () => _changeTab(1),
         onOpenScan: _openAiScan,
         onOpenProgress: () => _changeTab(2),
+        calorieCardKey: _calorieCardKey,
+        waterAddKey: _waterAddKey,
       ),
       const FoodJournalScreen(),
       const ProgressTrackingScreen(),
@@ -129,101 +221,135 @@ class _MainNavScreenState extends State<MainNavScreen> {
     ];
 
     return PopScope(
-      canPop: _selectedIndex == 0,
+      canPop: _selectedIndex == 0 && !state.showGuidedTour,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _selectedIndex != 0) {
+        if (didPop) return;
+        if (state.showGuidedTour) {
+          state.completeGuidedTour();
+        } else if (_selectedIndex != 0) {
           _changeTab(0);
         }
       },
-      child: Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
-      ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.border)),
-        ),
-        child: SafeArea(
-          child: SizedBox(
-            height: 68,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _NavItem(
-                  icon: Icons.home_rounded,
-                  label: 'Home',
-                  isSelected: _selectedIndex == 0,
-                  onTap: () => _changeTab(0),
-                ),
-                _NavItem(
-                  icon: Icons.menu_book_rounded,
-                  label: 'Journal',
-                  isSelected: _selectedIndex == 1,
-                  onTap: () => _changeTab(1),
-                ),
-                Semantics(
-                  button: true,
-                  label: 'Scan Foto Makanan AI',
-                  child: Tooltip(
-                    message: 'Scan Foto Makanan AI',
-                    child: InkWell(
-                      onTap: _openAiScan,
-                      borderRadius: BorderRadius.circular(24),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 52,
-                          minHeight: 48,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.camera_alt_outlined,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            const Text(
-                              'Scan',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+      child: Stack(
+        children: [
+          Scaffold(
+            body: IndexedStack(
+              index: _selectedIndex,
+              children: pages,
+            ),
+            bottomNavigationBar: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF283A33)
+                        : AppColors.border,
                   ),
                 ),
-                _NavItem(
-                  icon: Icons.trending_up_rounded,
-                  label: 'Progress',
-                  isSelected: _selectedIndex == 2,
-                  onTap: () => _changeTab(2),
+              ),
+              child: SafeArea(
+                child: SizedBox(
+                  height: 68,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _NavItem(
+                          icon: Icons.home_rounded,
+                          label: 'Home',
+                          isSelected: _selectedIndex == 0,
+                          onTap: () => _changeTab(0),
+                        ),
+                      ),
+                      Expanded(
+                        child: _NavItem(
+                          key: _journalNavKey,
+                          icon: Icons.menu_book_rounded,
+                          label: 'Journal',
+                          isSelected: _selectedIndex == 1,
+                          onTap: () => _changeTab(1),
+                        ),
+                      ),
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: 'Scan Foto Makanan AI',
+                          child: Tooltip(
+                            message: 'Scan Foto Makanan AI',
+                            child: InkWell(
+                              key: _scanNavKey,
+                              onTap: _openAiScan,
+                              borderRadius: BorderRadius.circular(24),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minWidth: 48,
+                                  minHeight: 48,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.camera_alt_outlined,
+                                        color: Colors.white,
+                                        size: 22,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    const Text(
+                                      'Scan',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: _NavItem(
+                          key: _progressNavKey,
+                          icon: Icons.trending_up_rounded,
+                          label: 'Progress',
+                          isSelected: _selectedIndex == 2,
+                          onTap: () => _changeTab(2),
+                        ),
+                      ),
+                      Expanded(
+                        child: _NavItem(
+                          icon: Icons.person_outline_rounded,
+                          label: 'Profile',
+                          isSelected: _selectedIndex == 3,
+                          onTap: () => _changeTab(3),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                _NavItem(
-                  icon: Icons.person_outline_rounded,
-                  label: 'Profile',
-                  isSelected: _selectedIndex == 3,
-                  onTap: () => _changeTab(3),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+          if (state.showGuidedTour)
+            FeatureSpotlightTour(
+              key: ValueKey('tour_${state.tourTriggerId}'),
+              steps: _buildTourSteps(state),
+              onComplete: () => state.completeGuidedTour(),
+              onSkip: () => state.completeGuidedTour(),
+            ),
+        ],
       ),
     );
   }
@@ -236,6 +362,7 @@ class _NavItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _NavItem({
+    super.key,
     required this.icon,
     required this.label,
     required this.isSelected,
@@ -245,7 +372,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color =
-    isSelected ? AppColors.primary : AppColors.textSecondary;
+        isSelected ? AppColors.primary : AppColors.textSecondary;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -254,9 +381,9 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 52, minHeight: 48),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -265,6 +392,8 @@ class _NavItem extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
