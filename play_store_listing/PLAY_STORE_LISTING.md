@@ -122,13 +122,13 @@ Semua file tersimpan di folder `play_store_listing/`:
 | 3 | `play_store_listing/tablet_10inch/03_air_minum_tablet10_dark.png` |
 | 4 | `play_store_listing/tablet_10inch/04_meal_planner_tablet10_dark.png` |
 
-### Aset Perangkat Foldable (`play_store_listing/foldable/`, `1800 × 2160 px`)
-| Slot | File |
-|---|---|
-| 1 | `play_store_listing/foldable/01_ringkasan_kalori_foldable_dark.png` |
-| 2 | `play_store_listing/foldable/02_mode_terang_foldable.png` |
-| 3 | `play_store_listing/foldable/03_jurnal_makanan_foldable.png` |
-| 4 | `play_store_listing/foldable/04_progres_berat_foldable.png` |
+### Aset Perangkat Foldable (`play_store_listing/foldable/`, sesuai ketentuan Play Console)
+| Slot | Rasio | Jenis | File | Ukuran |
+|---|---|---|---|---|
+| 1 | **`1:1`** *(wajib)* | Layar bentang | `play_store_listing/foldable/01_bentang_1x1_dashboard_dark.png` | `1600 × 1600 px` |
+| 2 | **`4:3`** *(wajib)* | Layar bentang | `play_store_listing/foldable/02_bentang_4x3_dashboard_light.png` | `1600 × 1200 px` |
+| 3 | **`10:16`** *(wajib)* | Layar luar (dilipat) | `play_store_listing/foldable/03_layar_luar_10x16_dashboard_dark.png` | `1200 × 1920 px` |
+| 4 | **`3:4`** *(tambahan)* | Layar bentang | `play_store_listing/foldable/04_bentang_3x4_progres_light.png` | `1200 × 1600 px` |
 
 ---
 
