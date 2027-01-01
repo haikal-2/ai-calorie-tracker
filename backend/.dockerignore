@@ -2,6 +2,9 @@ node_modules
 .env
 .env.*
 !.env.example
+serviceAccountKey.json
+*-service-account*.json
+*firebase-adminsdk*.json
 *.test.js
 firestore.test.js
 firestore-debug.log
