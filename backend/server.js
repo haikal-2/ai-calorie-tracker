@@ -8,6 +8,10 @@ const rateLimit = require("express-rate-limit");
 
 const { verifyToken } = require("./middleware/auth.middleware");
 const { errorHandler } = require("./middleware/error.middleware");
+const {
+  isFirebaseReady,
+  getFirebaseInitError,
+} = require("./config/firebase");
 const logger = require("./utils/logger");
 
 const userRoutes = require("./routes/user.routes");
@@ -82,11 +86,20 @@ const heavyEndpointLimiter = rateLimit({
 
 app.use("/api", generalLimiter);
 
-// HEALTH CHECK (for Cloud Run / Render / Koyeb)
+// HEALTH CHECK (for Cloud Run / Render / Koyeb / Vercel)
 app.get("/health", (req, res) => {
+  const firebaseReady = isFirebaseReady();
   res.status(200).json({
     success: true,
-    status: "ok",
+    status: firebaseReady ? "ok" : "degraded",
+    firebaseReady,
+    firebaseIssue: firebaseReady ? null : getFirebaseInitError(),
+    geminiConfigured: Boolean((process.env.GEMINI_API_KEY || "").trim()),
+    cloudinaryConfigured: Boolean(
+      process.env.CLOUDINARY_CLOUD_NAME &&
+        process.env.CLOUDINARY_API_KEY &&
+        process.env.CLOUDINARY_API_SECRET
+    ),
     timestamp: new Date().toISOString(),
   });
 });
@@ -100,6 +113,19 @@ app.get("/", (req, res) => {
     success: true,
     message: "AI Calorie Tracker Backend API aktif",
   });
+});
+
+// Guard /api/* cleanly if Firebase Admin credentials are missing/malformed
+app.use("/api", (req, res, next) => {
+  if (!isFirebaseReady()) {
+    return res.status(503).json({
+      success: false,
+      message:
+        getFirebaseInitError() ||
+        "Layanan Firebase Admin belum siap pada server.",
+    });
+  }
+  next();
 });
 
 // AUTH VERIFICATION
