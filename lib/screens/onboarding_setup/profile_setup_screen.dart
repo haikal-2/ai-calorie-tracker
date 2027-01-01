@@ -109,21 +109,21 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.of(context).surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
                   child: Row(
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        backgroundColor: AppColors.primaryLight,
+                        backgroundColor: AppColors.of(context).primaryLight,
                         child: Text(
                           displayName[0].toUpperCase(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                       ),
@@ -134,18 +134,18 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           children: [
                             Text(
                               displayName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               widget.email,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: AppColors.of(context).textSecondary,
                               ),
                             ),
                           ],
@@ -157,12 +157,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 const SizedBox(height: 18),
 
                 // Input Nama Lengkap
-                const Text(
+                Text(
                   'Nama Lengkap',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -189,12 +189,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Usia (tahun)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -218,12 +218,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Jenis Kelamin',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -231,7 +231,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             height: 50,
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: AppColors.border.withValues(alpha: 0.6),
+                              color: AppColors.of(context).border.withValues(alpha: 0.6),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -256,12 +256,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Tinggi Badan (cm)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -281,12 +281,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Berat Badan (kg)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -306,12 +306,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 const SizedBox(height: 20),
 
                 // Pilihan Tingkat Aktivitas Fisik
-                const Text(
+                Text(
                   'Tingkat Aktivitas Fisik',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -333,13 +333,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primaryLight.withValues(alpha: 0.45)
-                              : AppColors.surface,
+                              ? AppColors.of(context).primaryLight.withValues(alpha: 0.45)
+                              : AppColors.of(context).surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? AppColors.of(context).primary
+                                : AppColors.of(context).border,
                             width: isSelected ? 1.6 : 1,
                           ),
                         ),
@@ -355,16 +355,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.textPrimary,
+                                          ? AppColors.of(context).primary
+                                          : AppColors.of(context).textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     option.subtitle,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.of(context).textSecondary,
                                     ),
                                   ),
                                 ],
@@ -375,8 +375,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                   ? Icons.check_circle_rounded
                                   : Icons.radio_button_unchecked_rounded,
                               color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textHint,
+                                  ? AppColors.of(context).primary
+                                  : AppColors.of(context).textHint,
                               size: 22,
                             ),
                           ],
@@ -419,7 +419,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.surface : Colors.transparent,
+            color: isSelected ? AppColors.of(context).surface : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
             boxShadow: isSelected
                 ? [
@@ -436,7 +436,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              color: isSelected ? AppColors.of(context).primary : AppColors.of(context).textSecondary,
             ),
           ),
         ),

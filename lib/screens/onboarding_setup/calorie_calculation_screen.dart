@@ -37,10 +37,10 @@ class CalorieCalculationScreen extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
+                          color: AppColors.of(context).primaryLight,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: AppColors.primaryBorder,
+                            color: AppColors.of(context).primaryBorder,
                             width: 1.5,
                           ),
                         ),
@@ -49,8 +49,8 @@ class CalorieCalculationScreen extends StatelessWidget {
                             Container(
                               width: 44,
                               height: 44,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
+                              decoration: BoxDecoration(
+                                color: AppColors.of(context).primary,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -60,12 +60,12 @@ class CalorieCalculationScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            const Text(
+                            Text(
                               'Kebutuhan Kalori Harian (TDEE)',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -76,31 +76,31 @@ class CalorieCalculationScreen extends StatelessWidget {
                                     text: UserProfileModel.formatNumber(
                                       profile.tdee,
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 32,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.of(context).textPrimary,
                                     ),
                                   ),
-                                  const TextSpan(
+                                  TextSpan(
                                     text: ' kcal / hari',
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.of(context).textSecondary,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               'Ini adalah perkiraan total energi yang Anda bakar setiap hari termasuk aktivitas fisik.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.4,
-                                color: AppColors.textSecondary,
+                                color: AppColors.of(context).textSecondary,
                               ),
                             ),
                           ],
@@ -113,19 +113,19 @@ class CalorieCalculationScreen extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
-                          color: AppColors.surface,
+                          color: AppColors.of(context).surface,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: AppColors.of(context).border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Rincian Kebutuhan Energi',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -134,20 +134,20 @@ class CalorieCalculationScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
+                                Text(
                                   'BMR (Metabolisme Basal)',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                                 Text(
                                   '${UserProfileModel.formatNumber(profile.bmr)} kcal',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                    color: AppColors.of(context).primary,
                                   ),
                                 ),
                               ],
@@ -158,18 +158,18 @@ class CalorieCalculationScreen extends StatelessWidget {
                               child: LinearProgressIndicator(
                                 value: bmrRatio.clamp(0.1, 1.0),
                                 minHeight: 7,
-                                backgroundColor: AppColors.border,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.primary,
+                                backgroundColor: AppColors.of(context).border,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.of(context).primary,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
+                            Text(
                               'Energi dasar tubuh saat beristirahat total.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: AppColors.of(context).textSecondary,
                               ),
                             ),
                             const SizedBox(height: 18),
@@ -180,18 +180,18 @@ class CalorieCalculationScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'Faktor Aktivitas (${profile.activityLevel})',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                                 Text(
                                   '+${UserProfileModel.formatNumber(profile.activityCalories)} kcal',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.carbsOrange,
+                                    color: AppColors.of(context).carbsOrange,
                                   ),
                                 ),
                               ],
@@ -202,18 +202,18 @@ class CalorieCalculationScreen extends StatelessWidget {
                               child: LinearProgressIndicator(
                                 value: activityRatio.clamp(0.1, 1.0),
                                 minHeight: 7,
-                                backgroundColor: AppColors.border,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.carbsOrange,
+                                backgroundColor: AppColors.of(context).border,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.of(context).carbsOrange,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
+                            Text(
                               'Tambahan energi dari olahraga dan aktivitas harian.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: AppColors.of(context).textSecondary,
                               ),
                             ),
                           ],
@@ -228,29 +228,31 @@ class CalorieCalculationScreen extends StatelessWidget {
                           vertical: 14,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.surface,
+                          color: AppColors.of(context).surface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: AppColors.of(context).border),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _buildStatItem('Usia', '${profile.age} thn'),
+                            _buildStatItem(context, 'Usia', '${profile.age} thn'),
                             Container(
                               width: 1,
                               height: 28,
-                              color: AppColors.border,
+                              color: AppColors.of(context).border,
                             ),
                             _buildStatItem(
+                              context,
                               'Tinggi',
                               '${profile.heightCm.toStringAsFixed(0)} cm',
                             ),
                             Container(
                               width: 1,
                               height: 28,
-                              color: AppColors.border,
+                              color: AppColors.of(context).border,
                             ),
                             _buildStatItem(
+                              context,
                               'Berat',
                               '${profile.weightKg.toStringAsFixed(0)} kg',
                             ),
@@ -290,23 +292,23 @@ class CalorieCalculationScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(String label, String value) {
+  Widget _buildStatItem(BuildContext context, String label, String value) {
     return Column(
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: AppColors.textSecondary,
+            color: AppColors.of(context).textSecondary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: AppColors.of(context).textPrimary,
           ),
         ),
       ],

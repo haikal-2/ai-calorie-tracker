@@ -70,7 +70,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('${meal.foodName} dicatat ke ${meal.mealType}!'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.of(context).primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -120,13 +120,13 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                   IconButton(
                     tooltip: 'Kembali',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.of(context).surface,
+                      side: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -134,21 +134,21 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Meal Planner AI',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Target harian $targetFormatted kcal',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                       ],
@@ -181,14 +181,14 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.dangerLight,
+                    color: AppColors.of(context).dangerLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.dangerRed,
+                      color: AppColors.of(context).dangerRed,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -200,16 +200,16 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.of(context).surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
                         size: 38,
-                        color: AppColors.textSecondary,
+                        color: AppColors.of(context).textSecondary,
                       ),
                       SizedBox(height: 10),
                       Text(
@@ -217,7 +217,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       SizedBox(height: 4),
@@ -226,7 +226,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                         ),
                       ),
                     ],
@@ -236,9 +236,9 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
+                    color: AppColors.of(context).primaryLight,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.primaryBorder),
+                    border: Border.all(color: AppColors.of(context).primaryBorder),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -248,19 +248,19 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                         children: [
                           Text(
                             'Total Rencana (${AppState.formatShortIndonesianDate(activePlan.date)})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '${UserProfileModel.formatNumber(totalPlanCalories)} kcal',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                         ],
@@ -272,8 +272,8 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isOnTarget
-                              ? AppColors.primary
-                              : AppColors.carbsOrange,
+                              ? AppColors.of(context).primaryButton
+                              : const Color(0xFFB45309),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -295,9 +295,9 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: AppColors.of(context).surface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: AppColors.of(context).border),
                       ),
                       child: Row(
                         children: [
@@ -305,12 +305,12 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
+                              color: AppColors.of(context).primaryLight,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
                               _iconForMealType(meal.mealType),
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                               size: 24,
                             ),
                           ),
@@ -321,27 +321,27 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                               children: [
                                 Text(
                                   meal.mealType,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                    color: AppColors.of(context).primary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   meal.foodName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${meal.portion} • P ${meal.protein}g • K ${meal.carbs}g • L ${meal.fat}g',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.of(context).textSecondary,
                                   ),
                                 ),
                               ],
@@ -352,10 +352,10 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                             children: [
                               Text(
                                 '${meal.calories} kcal',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.carbsOrange,
+                                  color: AppColors.of(context).carbsOrange,
                                 ),
                               ),
                               TextButton(

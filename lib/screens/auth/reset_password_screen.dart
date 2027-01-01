@@ -23,9 +23,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       await AuthService.instance.sendPasswordResetEmail(widget.email);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Tautan reset kata sandi telah dikirim ulang.'),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.of(context).primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -34,7 +34,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message),
-          backgroundColor: AppColors.dangerRed,
+          backgroundColor: AppColors.of(context).dangerRed,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -60,31 +60,31 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: AppColors.of(context).primaryLight,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.mark_email_read_outlined,
-                  color: AppColors.primary,
+                  color: AppColors.of(context).primary,
                   size: 32,
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Periksa Email Anda',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: AppColors.of(context).textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
               RichText(
                 text: TextSpan(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 1.5,
-                    color: AppColors.textSecondary,
+                    color: AppColors.of(context).textSecondary,
                   ),
                   children: [
                     const TextSpan(
@@ -93,9 +93,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ),
                     TextSpan(
                       text: widget.email,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                     const TextSpan(

@@ -245,25 +245,21 @@ class _TourTooltipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF182420) : AppColors.surface;
-    final titleColor = isDark ? const Color(0xFFEAF2EE) : AppColors.textPrimary;
-    final bodyColor =
-        isDark ? const Color(0xFF9EB0A8) : AppColors.textSecondary;
+    final c = AppColors.of(context);
     final bool isLast = stepIndex + 1 == totalSteps;
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: cardBg,
+        color: c.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.45),
+          color: c.primary.withValues(alpha: 0.45),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -281,15 +277,15 @@ class _TourTooltipCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: c.primaryLight,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   'Panduan ${stepIndex + 1} / $totalSteps',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: c.primary,
                   ),
                 ),
               ),
@@ -299,7 +295,7 @@ class _TourTooltipCard extends StatelessWidget {
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(48, 36),
-                  foregroundColor: bodyColor,
+                  foregroundColor: c.textSecondary,
                 ),
                 child: const Text(
                   'Lewati',
@@ -316,10 +312,10 @@ class _TourTooltipCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: c.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(step.icon, color: AppColors.primary, size: 22),
+                child: Icon(step.icon, color: c.primary, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -331,7 +327,7 @@ class _TourTooltipCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: titleColor,
+                        color: c.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -340,7 +336,7 @@ class _TourTooltipCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
-                        color: bodyColor,
+                        color: c.textSecondary,
                       ),
                     ),
                   ],
@@ -351,19 +347,19 @@ class _TourTooltipCard extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.touch_app_rounded,
                 size: 16,
-                color: AppColors.primary,
+                color: c.primary,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   step.actionHint,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: c.primary,
                   ),
                 ),
               ),

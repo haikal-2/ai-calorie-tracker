@@ -56,7 +56,7 @@ class ProgressTrackingScreen extends StatelessWidget {
         ),
         content: Text(
           'Hapus catatan ${log.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg (${log.date})?',
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.of(context).textSecondary),
         ),
         actions: [
           TextButton(
@@ -66,7 +66,7 @@ class ProgressTrackingScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.dangerRed,
+              backgroundColor: AppColors.of(context).dangerRed,
               minimumSize: const Size(100, 42),
             ),
             child: const Text('Hapus'),
@@ -116,7 +116,7 @@ class ProgressTrackingScreen extends StatelessWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => state.syncFromBackend(),
-          color: AppColors.primary,
+          color: AppColors.of(context).primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -134,18 +134,18 @@ class ProgressTrackingScreen extends StatelessWidget {
                           IconButton(
                             tooltip: 'Kembali',
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.arrow_back_rounded,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                             style: IconButton.styleFrom(
-                              backgroundColor: AppColors.surface,
-                              side: const BorderSide(color: AppColors.border),
+                              backgroundColor: AppColors.of(context).surface,
+                              side: BorderSide(color: AppColors.of(context).border),
                             ),
                           ),
                           const SizedBox(width: 8),
                         ],
-                        const Flexible(
+                        Flexible(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -154,7 +154,7 @@ class ProgressTrackingScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.of(context).textPrimary,
                                 ),
                               ),
                               SizedBox(height: 2),
@@ -162,7 +162,7 @@ class ProgressTrackingScreen extends StatelessWidget {
                                 'Perkembangan Berat Badan',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.of(context).textSecondary,
                                 ),
                               ),
                             ],
@@ -178,15 +178,15 @@ class ProgressTrackingScreen extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
+                    color: AppColors.of(context).primaryLight,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     '$percentAchieved% Tercapai',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppColors.of(context).primary,
                     ),
                   ),
                 ),
@@ -229,9 +229,9 @@ class ProgressTrackingScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,20 +239,20 @@ class ProgressTrackingScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Progres Menuju Target',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       Text(
                         '${_formatSignedKg(currentDelta)} / ${_formatSignedKg(targetDelta)} kg',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ],
@@ -263,18 +263,18 @@ class ProgressTrackingScreen extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progressRatio,
                       minHeight: 8,
-                      backgroundColor: AppColors.border,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
+                      backgroundColor: AppColors.of(context).border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.of(context).primary,
                       ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Tersisa ${remainingKg.toStringAsFixed(1).replaceAll('.', ',')} kg lagi menuju target ideal.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                     ),
                   ),
                 ],
@@ -286,14 +286,14 @@ class ProgressTrackingScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
@@ -301,21 +301,21 @@ class ProgressTrackingScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       Text(
                         '4 Minggu Terakhir',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
                   if (chartWeights.isEmpty)
-                    const SizedBox(
+                    SizedBox(
                       height: 80,
                       child: Center(
                         child: Text(
@@ -323,7 +323,7 @@ class ProgressTrackingScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ),
@@ -333,7 +333,11 @@ class ProgressTrackingScreen extends StatelessWidget {
                       height: 110,
                       width: double.infinity,
                       child: CustomPaint(
-                        painter: _WeightLineChartPainter(weights: chartWeights),
+                        painter: _WeightLineChartPainter(
+                          weights: chartWeights,
+                          lineColor: AppColors.of(context).primary,
+                          labelColor: AppColors.of(context).textPrimary,
+                        ),
                       ),
                     ),
                 ],
@@ -345,9 +349,9 @@ class ProgressTrackingScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,38 +359,38 @@ class ProgressTrackingScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Riwayat Pembaruan',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       GestureDetector(
                         onTap: () => _showUpdateWeightDialog(context, state),
-                        child: const Text(
+                        child: Text(
                           '+ Perbarui Berat',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: AppColors.of(context).border),
                   const SizedBox(height: 12),
                   if (state.weightLogs.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
                       child: Text(
                         'Belum ada riwayat pembaruan berat badan.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                         ),
                       ),
                     )
@@ -402,18 +406,18 @@ class ProgressTrackingScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     log.date,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.of(context).textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     log.note,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.of(context).textSecondary,
                                     ),
                                   ),
                                 ],
@@ -421,20 +425,20 @@ class ProgressTrackingScreen extends StatelessWidget {
                             ),
                             Text(
                               '${log.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                             IconButton(
                               tooltip: 'Hapus catatan berat',
                               onPressed: () =>
                                   _confirmDeleteWeight(context, state, log),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.delete_outline_rounded,
                                 size: 18,
-                                color: AppColors.dangerRed,
+                                color: AppColors.of(context).dangerRed,
                               ),
                             ),
                           ],
@@ -469,10 +473,10 @@ class _WeightStatBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
-        color: isHighlighted ? AppColors.primaryLight : AppColors.surface,
+        color: isHighlighted ? AppColors.of(context).primaryLight : AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isHighlighted ? AppColors.primaryBorder : AppColors.border,
+          color: isHighlighted ? AppColors.of(context).primaryBorder : AppColors.of(context).border,
         ),
       ),
       child: Column(
@@ -482,7 +486,7 @@ class _WeightStatBox extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: isHighlighted ? AppColors.primary : AppColors.textSecondary,
+              color: isHighlighted ? AppColors.of(context).primary : AppColors.of(context).textSecondary,
             ),
           ),
           const SizedBox(height: 4),
@@ -491,7 +495,7 @@ class _WeightStatBox extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: isHighlighted ? AppColors.primary : AppColors.textPrimary,
+              color: isHighlighted ? AppColors.of(context).primary : AppColors.of(context).textPrimary,
             ),
           ),
         ],
@@ -502,21 +506,27 @@ class _WeightStatBox extends StatelessWidget {
 
 class _WeightLineChartPainter extends CustomPainter {
   final List<double> weights;
+  final Color lineColor;
+  final Color labelColor;
 
-  _WeightLineChartPainter({required this.weights});
+  _WeightLineChartPainter({
+    required this.weights,
+    required this.lineColor,
+    required this.labelColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (weights.isEmpty) return;
 
     final linePaint = Paint()
-      ..color = AppColors.primary
+      ..color = lineColor
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
     final dotPaint = Paint()
-      ..color = AppColors.primary
+      ..color = lineColor
       ..style = PaintingStyle.fill;
 
     final double minW = weights.reduce((a, b) => a < b ? a : b) - 1.0;
@@ -549,10 +559,10 @@ class _WeightLineChartPainter extends CustomPainter {
       final textPainter = TextPainter(
         text: TextSpan(
           text: weights[i].toStringAsFixed(1).replaceAll('.', ','),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: labelColor,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -567,7 +577,9 @@ class _WeightLineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WeightLineChartPainter oldDelegate) =>
-      !listEquals(oldDelegate.weights, weights);
+      !listEquals(oldDelegate.weights, weights) ||
+      oldDelegate.lineColor != lineColor ||
+      oldDelegate.labelColor != labelColor;
 }
 
 class _UpdateWeightDialog extends StatefulWidget {

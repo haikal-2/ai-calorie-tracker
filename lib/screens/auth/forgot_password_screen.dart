@@ -76,31 +76,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
+                    color: AppColors.of(context).primaryLight,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_reset_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.of(context).primary,
                     size: 28,
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Lupa Kata Sandi?',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Masukkan email terdaftar Anda. Firebase akan mengirimkan tautan resmi untuk mengatur ulang kata sandi.',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.5,
-                    color: AppColors.textSecondary,
+                    color: AppColors.of(context).textSecondary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -109,26 +109,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.dangerLight,
+                      color: AppColors.of(context).dangerLight,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.dangerRed,
+                        color: AppColors.of(context).dangerRed,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
                 ],
-                const Text(
+                Text(
                   'Email Terdaftar',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -136,11 +136,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   controller: _emailController,
                   enabled: !_isLoading,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'contoh@email.com',
                     prefixIcon: Icon(
                       Icons.mail_outline_rounded,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                       size: 20,
                     ),
                   ),
@@ -176,26 +176,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                 ),
                 const SizedBox(height: 36),
-                const Divider(color: AppColors.border),
+                Divider(color: AppColors.of(context).border),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Ingat kata sandi Anda? ',
                       style: TextStyle(
                         fontSize: 14,
-                        color: AppColors.textSecondary,
+                        color: AppColors.of(context).textSecondary,
                       ),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text(
+                      child: Text(
                         'Kembali ke Masuk',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ),

@@ -14,21 +14,22 @@ class SetupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Row(
       children: [
         if (Navigator.canPop(context)) ...[
           IconButton(
             tooltip: 'Kembali',
             onPressed: () => Navigator.pop(context),
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_rounded,
               size: 20,
-              color: AppColors.textPrimary,
+              color: c.textPrimary,
             ),
             style: IconButton.styleFrom(
               minimumSize: const Size(48, 48),
-              backgroundColor: AppColors.surface,
-              side: const BorderSide(color: AppColors.border),
+              backgroundColor: c.surface,
+              side: BorderSide(color: c.border),
             ),
           ),
           const SizedBox(width: 8),
@@ -36,25 +37,25 @@ class SetupHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: c.textPrimary,
             ),
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.primaryLight,
+            color: c.primaryLight,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             stepText,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: c.primary,
             ),
           ),
         ),

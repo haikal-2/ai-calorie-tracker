@@ -18,7 +18,7 @@ class WaterTrackerScreen extends StatelessWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => state.syncFromBackend(),
-          color: AppColors.waterBlue,
+          color: AppColors.of(context).waterBlue,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -31,35 +31,35 @@ class WaterTrackerScreen extends StatelessWidget {
                     IconButton(
                       tooltip: 'Kembali',
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
                         size: 20,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).surface,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
                     ),
                     const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Water Tracker',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Target harian ${UserProfileModel.formatNumber(state.waterTargetMl)} ml (8 gelas)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                         ),
                       ),
                     ],
@@ -73,10 +73,10 @@ class WaterTrackerScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.waterLight,
+                  color: AppColors.of(context).waterLight,
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(
-                    color: AppColors.waterBlue.withValues(alpha: 0.25),
+                    color: AppColors.of(context).waterBlue.withValues(alpha: 0.25),
                   ),
                 ),
                 child: Column(
@@ -84,8 +84,8 @@ class WaterTrackerScreen extends StatelessWidget {
                     Container(
                       width: 48,
                       height: 48,
-                      decoration: const BoxDecoration(
-                        color: AppColors.waterBlue,
+                      decoration: BoxDecoration(
+                        color: AppColors.of(context).waterButton,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -95,12 +95,12 @@ class WaterTrackerScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Sudah Diminum Hari Ini',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.waterBlue,
+                        color: AppColors.of(context).waterBlue,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -109,19 +109,19 @@ class WaterTrackerScreen extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: UserProfileModel.formatNumber(state.waterMl),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           TextSpan(
                             text:
                             ' / ${UserProfileModel.formatNumber(state.waterTargetMl)} ml',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -133,9 +133,9 @@ class WaterTrackerScreen extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: waterProgress,
                         minHeight: 8,
-                        backgroundColor: Colors.white,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.waterBlue,
+                        backgroundColor: AppColors.of(context).surface,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.of(context).waterBlue,
                         ),
                       ),
                     ),
@@ -158,20 +158,20 @@ class WaterTrackerScreen extends StatelessWidget {
                         return Container(
                           decoration: BoxDecoration(
                             color: isFilled
-                                ? AppColors.waterBlue
-                                : AppColors.surface,
+                                ? AppColors.of(context).waterButton
+                                : AppColors.of(context).surface,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: isFilled
-                                  ? AppColors.waterBlue
-                                  : AppColors.waterBlue.withValues(alpha: 0.3),
+                                  ? AppColors.of(context).waterButton
+                                  : AppColors.of(context).waterBlue.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Icon(
                             Icons.local_drink_rounded,
                             size: 20,
                             color:
-                            isFilled ? Colors.white : AppColors.waterBlue,
+                            isFilled ? Colors.white : AppColors.of(context).waterBlue,
                           ),
                         );
                       },
@@ -205,10 +205,10 @@ class WaterTrackerScreen extends StatelessWidget {
                           state.addWater(500, label: 'Botol Minum'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
-                        backgroundColor: AppColors.waterLight,
-                        foregroundColor: AppColors.waterBlue,
+                        backgroundColor: AppColors.of(context).waterLight,
+                        foregroundColor: AppColors.of(context).waterBlue,
                         side: BorderSide(
-                          color: AppColors.waterBlue.withValues(alpha: 0.35),
+                          color: AppColors.of(context).waterBlue.withValues(alpha: 0.35),
                         ),
                       ),
                       icon: const Icon(Icons.add_rounded, size: 19),
@@ -226,32 +226,32 @@ class WaterTrackerScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColors.of(context).surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Riwayat Minum Hari Ini',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Divider(height: 1, color: AppColors.border),
+                    Divider(height: 1, color: AppColors.of(context).border),
                     const SizedBox(height: 12),
                     if (state.todayWaterLogs.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
                           'Belum ada catatan minum hari ini. Tekan +250 ml atau +500 ml untuk mulai mencatat.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       )
@@ -264,19 +264,19 @@ class WaterTrackerScreen extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   '${log.time} • ${log.label}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.of(context).textSecondary,
                                   ),
                                 ),
                               ),
                               Text(
                                 '+${log.amountMl} ml',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.waterBlue,
+                                  color: AppColors.of(context).waterBlue,
                                 ),
                               ),
                               IconButton(
@@ -293,10 +293,10 @@ class WaterTrackerScreen extends StatelessWidget {
                                     ),
                                   );
                                 },
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
                                   size: 18,
-                                  color: AppColors.dangerRed,
+                                  color: AppColors.of(context).dangerRed,
                                 ),
                               ),
                             ],

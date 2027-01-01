@@ -159,23 +159,23 @@ class _AiScanScreenState extends State<AiScanScreen> {
                   IconButton(
                     tooltip: 'Kembali',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.of(context).surface,
+                      side: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'AI Food Recognition',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                   ),
@@ -185,15 +185,15 @@ class _AiScanScreenState extends State<AiScanScreen> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: AppColors.of(context).primaryLight,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
+                    child: Text(
                       'AI Vision',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                       ),
                     ),
                   ),
@@ -209,7 +209,7 @@ class _AiScanScreenState extends State<AiScanScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF1F2923),
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: AppColors.primary, width: 2),
+                  border: Border.all(color: AppColors.of(context).primary, width: 2),
                 ),
                 child: Stack(
                   fit: StackFit.expand,
@@ -274,17 +274,17 @@ class _AiScanScreenState extends State<AiScanScreen> {
                           : () => _pickImage(ImageSource.camera),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).surface,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.camera_alt_outlined,
                         size: 18,
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Ambil Foto',
-                        style: TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: AppColors.of(context).textPrimary),
                       ),
                     ),
                   ),
@@ -296,17 +296,17 @@ class _AiScanScreenState extends State<AiScanScreen> {
                           : () => _pickImage(ImageSource.gallery),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).surface,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.photo_library_outlined,
                         size: 18,
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Upload Galeri',
-                        style: TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: AppColors.of(context).textPrimary),
                       ),
                     ),
                   ),
@@ -328,7 +328,7 @@ class _AiScanScreenState extends State<AiScanScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.dangerLight,
+                    color: AppColors.of(context).dangerLight,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
@@ -336,9 +336,9 @@ class _AiScanScreenState extends State<AiScanScreen> {
                     children: [
                       Text(
                         _errorMessage!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.dangerRed,
+                          color: AppColors.of(context).dangerRed,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -348,7 +348,7 @@ class _AiScanScreenState extends State<AiScanScreen> {
                           onPressed: _isAnalyzing ? null : _analyzeSelectedImage,
                           style: TextButton.styleFrom(
                             padding: EdgeInsets.zero,
-                            foregroundColor: AppColors.dangerRed,
+                            foregroundColor: AppColors.of(context).dangerRed,
                           ),
                           child: const Text('Coba Analisis Lagi'),
                         ),
@@ -363,10 +363,10 @@ class _AiScanScreenState extends State<AiScanScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.of(context).surface,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: AppColors.primaryBorder,
+                      color: AppColors.of(context).primaryBorder,
                       width: 1.5,
                     ),
                   ),
@@ -378,13 +378,13 @@ class _AiScanScreenState extends State<AiScanScreen> {
                           Container(
                             width: 30,
                             height: 30,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryLight,
+                            decoration: BoxDecoration(
+                              color: AppColors.of(context).primaryLight,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.check_circle_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                               size: 20,
                             ),
                           ),
@@ -395,19 +395,19 @@ class _AiScanScreenState extends State<AiScanScreen> {
                               children: [
                                 Text(
                                   'Hasil Identifikasi AI (Keyakinan ${(res.confidence * 100).round()}%)',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                    color: AppColors.of(context).primary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   res.foodName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                               ],
@@ -427,15 +427,15 @@ class _AiScanScreenState extends State<AiScanScreen> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryLight,
+                                color: AppColors.of(context).primaryLight,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
                                 item,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
+                                  color: AppColors.of(context).primary,
                                 ),
                               ),
                             );
@@ -480,12 +480,12 @@ class _AiScanScreenState extends State<AiScanScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Catatan: Estimasi nutrisi oleh AI bersifat perkiraan dan bukan nasihat medis. Anda dapat mengoreksi porsi atau melaporkan hasil yang kurang tepat pada layar berikutnya.',
                 style: TextStyle(
                   fontSize: 11,
                   height: 1.4,
-                  color: AppColors.textSecondary,
+                  color: AppColors.of(context).textSecondary,
                 ),
               ),
             ],

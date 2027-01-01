@@ -120,9 +120,9 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
         await ApiClient.instance.reportAiResult(widget.resultId!, reason.trim());
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Terima kasih! Laporan hasil AI telah dikirim.'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.of(context).primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -131,16 +131,16 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: AppColors.dangerRed,
+            backgroundColor: AppColors.of(context).dangerRed,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Masukan laporan hasil AI telah dicatat.'),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.of(context).primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -185,7 +185,7 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
         content: Text(
           '$_foodName ($totalCalories kcal) disimpan ke $_selectedCategory!',
         ),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.of(context).primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -212,32 +212,32 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                   IconButton(
                     tooltip: 'Kembali',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.of(context).surface,
+                      side: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Estimasi Kalori AI',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Laporkan hasil AI',
                     onPressed: _showReportDialog,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.flag_outlined,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                     ),
                   ),
                 ],
@@ -248,19 +248,19 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 width: double.infinity,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: AppColors.of(context).primaryLight,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.primaryBorder),
+                  border: Border.all(color: AppColors.of(context).primaryBorder),
                 ),
                 child: widget.previewBytes != null
                     ? Image.memory(widget.previewBytes!, fit: BoxFit.cover)
                     : (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
                     ? Image.network(widget.imageUrl!, fit: BoxFit.cover)
-                    : const Center(
+                    : Center(
                         child: Icon(
                           Icons.dinner_dining_rounded,
                           size: 42,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
               ),
@@ -271,10 +271,10 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                   Expanded(
                     child: Text(
                       _foodName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                   ),
@@ -288,22 +288,22 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
               ),
               Text(
                 'Estimasi ukuran porsi: ${widget.basePortionLabel}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textSecondary,
+                  color: AppColors.of(context).textSecondary,
                 ),
               ),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColors.of(context).surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -312,7 +312,7 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           SizedBox(height: 2),
@@ -320,7 +320,7 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                             'Koreksi jika porsi lebih kecil/besar',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -331,31 +331,31 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                       onPressed: () => _updatePortion(-0.5),
                       icon: const Icon(Icons.remove_rounded),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.background,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).background,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         _portionMultiplier.toStringAsFixed(1),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                     ),
                     IconButton(
                       tooltip: 'Tambah porsi',
                       onPressed: () => _updatePortion(0.5),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.add_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                       ),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.primaryLight,
-                        side: const BorderSide(color: AppColors.primaryBorder),
+                        backgroundColor: AppColors.of(context).primaryLight,
+                        side: BorderSide(color: AppColors.of(context).primaryBorder),
                       ),
                     ),
                   ],
@@ -365,21 +365,21 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: AppColors.of(context).primaryLight,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.primaryBorder),
+                  border: Border.all(color: AppColors.of(context).primaryBorder),
                 ),
                 child: Column(
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Estimasi Total Kalori',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         RichText(
@@ -387,18 +387,18 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                             children: [
                               TextSpan(
                                 text: '$estCalories ',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.carbsOrange,
+                                  color: AppColors.of(context).carbsOrange,
                                 ),
                               ),
-                              const TextSpan(
+                              TextSpan(
                                 text: 'kcal',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.carbsOrange,
+                                  color: AppColors.of(context).carbsOrange,
                                 ),
                               ),
                             ],
@@ -413,7 +413,7 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                           child: _NutrientSummaryBox(
                             label: 'Protein',
                             value: '$estProtein g',
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -421,7 +421,7 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                           child: _NutrientSummaryBox(
                             label: 'Karbohidrat',
                             value: '$estCarbs g',
-                            color: AppColors.carbsOrange,
+                            color: AppColors.of(context).carbsOrange,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -429,7 +429,7 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                           child: _NutrientSummaryBox(
                             label: 'Lemak',
                             value: '$estFat g',
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                       ],
@@ -438,12 +438,12 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Simpan ke Kategori Waktu Makan',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.of(context).textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -471,8 +471,8 @@ class _CalorieEstimationScreenState extends State<CalorieEstimationScreen> {
                 onPressed: _showReportDialog,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 48),
-                  foregroundColor: AppColors.textSecondary,
-                  side: const BorderSide(color: AppColors.border),
+                  foregroundColor: AppColors.of(context).textSecondary,
+                  side: BorderSide(color: AppColors.of(context).border),
                 ),
                 icon: const Icon(Icons.flag_outlined, size: 18),
                 label: const Text('Laporkan Hasil AI Tidak Tepat'),
@@ -567,7 +567,7 @@ class _NutrientSummaryBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -583,10 +583,10 @@ class _NutrientSummaryBox extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: AppColors.of(context).textPrimary,
             ),
           ),
         ],

@@ -58,11 +58,10 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F1714) : AppColors.background;
-    final titleColor = isDark ? const Color(0xFFEAF2EE) : AppColors.textPrimary;
-    final subtitleColor =
-        isDark ? const Color(0xFF9EB0A8) : AppColors.textSecondary;
+    final c = AppColors.of(context);
+    final bgColor = c.background;
+    final titleColor = c.textPrimary;
+    final subtitleColor = c.textSecondary;
 
     return Scaffold(
       backgroundColor: bgColor,

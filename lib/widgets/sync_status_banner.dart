@@ -7,6 +7,7 @@ class SyncStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final state = AppStateScope.of(context);
     final bool hasError = state.lastError != null || state.isOffline;
 
@@ -20,10 +21,10 @@ class SyncStatusBanner extends StatelessWidget {
         if (state.isLoading) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: const LinearProgressIndicator(
+            child: LinearProgressIndicator(
               minHeight: 3,
-              backgroundColor: AppColors.primaryLight,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              backgroundColor: c.primaryLight,
+              valueColor: AlwaysStoppedAnimation<Color>(c.primary),
             ),
           ),
           const SizedBox(height: 10),
@@ -33,14 +34,12 @@ class SyncStatusBanner extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: state.isOffline
-                  ? AppColors.carbsLight
-                  : AppColors.dangerLight,
+              color: state.isOffline ? c.carbsLight : c.dangerLight,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: state.isOffline
-                    ? AppColors.carbsOrange.withValues(alpha: 0.35)
-                    : AppColors.dangerRed.withValues(alpha: 0.35),
+                    ? c.carbsOrange.withValues(alpha: 0.35)
+                    : c.dangerRed.withValues(alpha: 0.35),
               ),
             ),
             child: Row(
@@ -51,9 +50,7 @@ class SyncStatusBanner extends StatelessWidget {
                       ? Icons.wifi_off_rounded
                       : Icons.error_outline_rounded,
                   size: 20,
-                  color: state.isOffline
-                      ? AppColors.carbsOrange
-                      : AppColors.dangerRed,
+                  color: state.isOffline ? c.carbsOrange : c.dangerRed,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -67,18 +64,16 @@ class SyncStatusBanner extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: state.isOffline
-                              ? AppColors.carbsOrange
-                              : AppColors.dangerRed,
+                          color: state.isOffline ? c.carbsOrange : c.dangerRed,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         state.lastError ??
                             'Koneksi terputus. Menampilkan data tersimpan di perangkat.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textPrimary,
+                          color: c.textPrimary,
                           height: 1.35,
                         ),
                       ),
@@ -95,8 +90,8 @@ class SyncStatusBanner extends StatelessWidget {
                                 vertical: 6,
                               ),
                               minimumSize: const Size(0, 34),
-                              backgroundColor: AppColors.surface,
-                              foregroundColor: AppColors.primary,
+                              backgroundColor: c.surface,
+                              foregroundColor: c.primary,
                             ),
                             icon: const Icon(Icons.refresh_rounded, size: 16),
                             label: const Text(
@@ -116,7 +111,7 @@ class SyncStatusBanner extends StatelessWidget {
                                 vertical: 6,
                               ),
                               minimumSize: const Size(0, 34),
-                              foregroundColor: AppColors.textSecondary,
+                              foregroundColor: c.textSecondary,
                             ),
                             child: const Text(
                               'Tutup',

@@ -93,9 +93,12 @@ class _MainNavScreenState extends State<MainNavScreen> {
             'Sesi Berakhir',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
-          content: const Text(
+          content: Text(
             'Sesi login Anda telah kedaluwarsa. Silakan masuk kembali untuk menjaga keamanan akun.',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.of(dialogContext).textSecondary,
+            ),
           ),
           actions: [
             ElevatedButton(
@@ -157,9 +160,12 @@ class _MainNavScreenState extends State<MainNavScreen> {
         onTargetTap: () {
           state.addWater(250);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('+250 ml air putih berhasil dicatat!'),
-              backgroundColor: AppColors.waterBlue,
+            SnackBar(
+              content: const Text(
+                '+250 ml air putih berhasil dicatat!',
+                style: TextStyle(color: Colors.white),
+              ),
+              backgroundColor: AppColors.of(context).waterButton,
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -206,6 +212,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final state = AppStateScope.of(context);
     final List<Widget> pages = [
       DashboardScreen(
@@ -239,13 +246,9 @@ class _MainNavScreenState extends State<MainNavScreen> {
             ),
             bottomNavigationBar: Container(
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
+                color: c.surface,
                 border: Border(
-                  top: BorderSide(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? const Color(0xFF283A33)
-                        : AppColors.border,
-                  ),
+                  top: BorderSide(color: c.border),
                 ),
               ),
               child: SafeArea(
@@ -288,30 +291,30 @@ class _MainNavScreenState extends State<MainNavScreen> {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Container(
-                                      width: 44,
-                                      height: 44,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.primary,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.camera_alt_outlined,
-                                        color: Colors.white,
-                                        size: 22,
-                                      ),
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: c.primaryButton,
+                                      shape: BoxShape.circle,
                                     ),
-                                    const SizedBox(height: 2),
-                                    const Text(
-                                      'Scan',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.primary,
-                                      ),
+                                    child: const Icon(
+                                      Icons.camera_alt_outlined,
+                                      color: Colors.white,
+                                      size: 22,
                                     ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Scan',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: c.primary,
+                                    ),
+                                  ),
                                   ],
                                 ),
                               ),
@@ -371,8 +374,8 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        isSelected ? AppColors.primary : AppColors.textSecondary;
+    final c = AppColors.of(context);
+    final Color color = isSelected ? c.primary : c.textSecondary;
     return Semantics(
       button: true,
       selected: isSelected,

@@ -85,7 +85,7 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('${dish.foodName} ditambahkan ke $mealCategory!'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.of(context).primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -117,13 +117,13 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                   IconButton(
                     tooltip: 'Kembali',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.of(context).surface,
+                      side: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -131,21 +131,21 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Rekomendasi Makanan AI',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Sesuai target ${state.profile.goal.toLowerCase()} (Sisa $remainingText kcal)',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                       ],
@@ -178,14 +178,14 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.dangerLight,
+                    color: AppColors.of(context).dangerLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.dangerRed,
+                      color: AppColors.of(context).dangerRed,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -205,21 +205,21 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                         onSelected: (_) {
                           setState(() => _selectedFilter = filter);
                         },
-                        selectedColor: AppColors.primary,
-                        backgroundColor: AppColors.surface,
+                        selectedColor: AppColors.of(context).primaryButton,
+                        backgroundColor: AppColors.of(context).surface,
                         labelStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isSelected
                               ? Colors.white
-                              : AppColors.textSecondary,
+                              : AppColors.of(context).textSecondary,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                           side: BorderSide(
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? AppColors.of(context).primary
+                                : AppColors.of(context).border,
                           ),
                         ),
                       ),
@@ -233,16 +233,16 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.of(context).surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
                       Icon(
                         Icons.restaurant_menu_rounded,
                         size: 40,
-                        color: AppColors.textSecondary,
+                        color: AppColors.of(context).textSecondary,
                       ),
                       SizedBox(height: 10),
                       Text(
@@ -250,7 +250,7 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       SizedBox(height: 4),
@@ -259,7 +259,7 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                         ),
                       ),
                     ],
@@ -272,9 +272,9 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: AppColors.of(context).surface,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: AppColors.of(context).border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,10 +285,10 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                               Expanded(
                                 child: Text(
                                   dish.foodName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                               ),
@@ -299,15 +299,15 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.carbsLight,
+                                  color: AppColors.of(context).carbsLight,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   '${dish.calories} kcal',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.carbsOrange,
+                                    color: AppColors.of(context).carbsOrange,
                                   ),
                                 ),
                               ),
@@ -316,27 +316,27 @@ class _FoodRecommendationScreenState extends State<FoodRecommendationScreen> {
                           const SizedBox(height: 6),
                           Text(
                             dish.description,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             'Protein ${dish.protein} g • Karbo ${dish.carbs} g • Lemak ${dish.fat} g',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             dish.reason,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               height: 1.4,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                           const SizedBox(height: 12),

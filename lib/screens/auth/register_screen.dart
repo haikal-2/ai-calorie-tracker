@@ -115,7 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.of(context).background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -126,22 +126,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 const AuthHeader(showBackButton: true),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'Buat Akun Baru',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                     letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Daftar gratis untuk menghitung kebutuhan kalori dan memantau nutrisi harian Anda.',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.5,
-                    color: AppColors.textSecondary,
+                    color: AppColors.of(context).textSecondary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -150,23 +150,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.dangerLight,
+                      color: AppColors.of(context).dangerLight,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline_rounded,
-                          color: AppColors.dangerRed,
+                          color: AppColors.of(context).dangerRed,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             _errorMessage!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.dangerRed,
+                              color: AppColors.of(context).dangerRed,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -176,12 +176,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                const Text(
+                Text(
                   'Nama Lengkap',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -190,11 +190,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   enabled: !_isLoading,
                   keyboardType: TextInputType.name,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Masukkan nama lengkap Anda',
                     prefixIcon: Icon(
                       Icons.person_outline_rounded,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                       size: 20,
                     ),
                   ),
@@ -209,12 +209,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 18),
-                const Text(
+                Text(
                   'Alamat Email',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -223,11 +223,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   enabled: !_isLoading,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'nama@email.com',
                     prefixIcon: Icon(
                       Icons.mail_outline_rounded,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                       size: 20,
                     ),
                   ),
@@ -242,12 +242,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 18),
-                const Text(
+                Text(
                   'Kata Sandi',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -258,9 +258,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     hintText: 'Minimal 8 karakter',
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.lock_outline_rounded,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                       size: 20,
                     ),
                     suffixIcon: IconButton(
@@ -271,7 +271,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         _obscurePassword
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.textSecondary,
+                        color: AppColors.of(context).textSecondary,
                         size: 20,
                       ),
                       onPressed: () {
@@ -289,12 +289,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 18),
-                const Text(
+                Text(
                   'Konfirmasi Kata Sandi',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -306,9 +306,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onFieldSubmitted: (_) => _handleRegister(),
                   decoration: InputDecoration(
                     hintText: 'Ulangi kata sandi Anda',
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.verified_user_outlined,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                       size: 20,
                     ),
                     suffixIcon: IconButton(
@@ -319,7 +319,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         _obscureConfirm
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.textSecondary,
+                        color: AppColors.of(context).textSecondary,
                         size: 20,
                       ),
                       onPressed: () {
@@ -344,7 +344,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Checkbox(
                       value: _agreeTerms,
-                      activeColor: AppColors.primary,
+                      activeColor: AppColors.of(context).primary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -359,18 +359,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Expanded(
                       child: Text.rich(
                         TextSpan(
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             height: 1.45,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                           children: [
                             const TextSpan(text: 'Saya menyetujui '),
                             TextSpan(
                               text: 'Syarat & Ketentuan',
                               recognizer: _termsRecognizer,
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              style: TextStyle(
+                                color: AppColors.of(context).primary,
                                 fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
                               ),
@@ -379,8 +379,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextSpan(
                               text: 'Kebijakan Privasi',
                               recognizer: _privacyRecognizer,
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              style: TextStyle(
+                                color: AppColors.of(context).primary,
                                 fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
                               ),
@@ -423,11 +423,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Sudah memiliki akun? ',
                       style: TextStyle(
                         fontSize: 14,
-                        color: AppColors.textSecondary,
+                        color: AppColors.of(context).textSecondary,
                       ),
                     ),
                     TextButton(
@@ -445,12 +445,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         minimumSize: const Size(48, 36),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Masuk',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ),

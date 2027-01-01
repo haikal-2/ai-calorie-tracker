@@ -32,30 +32,30 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
     }
   }
 
-  static const List<_MealSectionMeta> _sections = [
+  List<_MealSectionMeta> _sections(AppPalette c) => [
     _MealSectionMeta(
       title: 'Sarapan',
       icon: Icons.wb_sunny_outlined,
-      iconColor: AppColors.primary,
-      iconBg: AppColors.primaryLight,
+      iconColor: c.primary,
+      iconBg: c.primaryLight,
     ),
     _MealSectionMeta(
       title: 'Makan Siang',
       icon: Icons.light_mode_outlined,
-      iconColor: AppColors.carbsOrange,
-      iconBg: AppColors.carbsLight,
+      iconColor: c.carbsOrange,
+      iconBg: c.carbsLight,
     ),
     _MealSectionMeta(
       title: 'Makan Malam',
       icon: Icons.nights_stay_outlined,
-      iconColor: AppColors.textSecondary,
-      iconBg: AppColors.background,
+      iconColor: c.textSecondary,
+      iconBg: c.background,
     ),
     _MealSectionMeta(
       title: 'Camilan',
       icon: Icons.local_cafe_outlined,
-      iconColor: AppColors.primary,
-      iconBg: AppColors.primaryLight,
+      iconColor: c.primary,
+      iconBg: c.primaryLight,
     ),
   ];
 
@@ -70,7 +70,7 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
         ),
         content: Text(
           'Hapus "${food.name}" (${food.calories} kcal) dari jurnal?',
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.of(context).textSecondary),
         ),
         actions: [
           TextButton(
@@ -80,7 +80,8 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.dangerRed,
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
               minimumSize: const Size(100, 42),
             ),
             child: const Text('Hapus'),
@@ -115,7 +116,7 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () => state.syncFromBackend(),
-        color: AppColors.primary,
+        color: AppColors.of(context).primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -130,21 +131,21 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Food Journal',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '$dateHeader • $consumedText / $targetText kcal',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ],
@@ -153,14 +154,14 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                   IconButton(
                     tooltip: 'Pilih tanggal jurnal',
                     onPressed: _pickDate,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.calendar_today_outlined,
                       size: 19,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.of(context).surface,
+                      side: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                 ],
@@ -213,7 +214,7 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
               const SizedBox(height: 18),
 
               // 4 Kartu Kategori Waktu Makan
-              ..._sections.map((section) {
+              ..._sections(AppColors.of(context)).map((section) {
                 final List<FoodItemModel> items = dayLogs
                     .where((item) => item.mealCategory == section.title)
                     .toList();
@@ -227,9 +228,9 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: AppColors.of(context).surface,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: AppColors.of(context).border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,10 +254,10 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                             Expanded(
                               child: Text(
                                 section.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.of(context).textPrimary,
                                 ),
                               ),
                             ),
@@ -266,14 +267,14 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: sectionCalories > 0
-                                    ? AppColors.carbsOrange
-                                    : AppColors.textSecondary,
+                                    ? AppColors.of(context).carbsOrange
+                                    : AppColors.of(context).textSecondary,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Divider(height: 1, color: AppColors.border),
+                        Divider(height: 1, color: AppColors.of(context).border),
                         const SizedBox(height: 12),
                         if (items.isEmpty)
                           Row(
@@ -282,9 +283,9 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                               Expanded(
                                 child: Text(
                                   'Belum ada catatan ${section.title.toLowerCase()}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.of(context).textSecondary,
                                   ),
                                 ),
                               ),
@@ -300,12 +301,12 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                     ),
                                   );
                                 },
-                                child: const Text(
+                                child: Text(
                                   '+ Catat',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                    color: AppColors.of(context).primary,
                                   ),
                                 ),
                               ),
@@ -325,18 +326,18 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                         children: [
                                           Text(
                                             food.name,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColors.textPrimary,
+                                              color: AppColors.of(context).textPrimary,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
                                             food.portion,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
-                                              color: AppColors.textSecondary,
+                                              color: AppColors.of(context).textSecondary,
                                             ),
                                           ),
                                         ],
@@ -344,10 +345,10 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                     ),
                                     Text(
                                       '${food.calories} kcal',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                        color: AppColors.of(context).textPrimary,
                                       ),
                                     ),
                                     IconButton(
@@ -362,20 +363,20 @@ class _FoodJournalScreenState extends State<FoodJournalScreen> {
                                           ),
                                         );
                                       },
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.edit_outlined,
                                         size: 18,
-                                        color: AppColors.textSecondary,
+                                        color: AppColors.of(context).textSecondary,
                                       ),
                                     ),
                                     IconButton(
                                       tooltip: 'Hapus ${food.name}',
                                       onPressed: () =>
                                           _confirmDeleteFood(state, food),
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.delete_outline_rounded,
                                         size: 18,
-                                        color: AppColors.dangerRed,
+                                        color: AppColors.of(context).dangerRed,
                                       ),
                                     ),
                                   ],

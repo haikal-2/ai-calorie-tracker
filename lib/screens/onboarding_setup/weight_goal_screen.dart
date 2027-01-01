@@ -56,9 +56,9 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
       if (!mounted) return;
       if (widget.isEditMode) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Target berat badan berhasil diperbarui!'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.of(context).primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -119,21 +119,21 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Apa tujuan utama Anda?',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'Kami akan menyesuaikan target kalori harian berdasarkan TDEE Anda ($tdeeFormatted kcal).',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             height: 1.4,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -153,15 +153,15 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppColors.primaryLight.withValues(
+                                      ? AppColors.of(context).primaryLight.withValues(
                                     alpha: 0.5,
                                   )
-                                      : AppColors.surface,
+                                      : AppColors.of(context).surface,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: isSelected
-                                        ? AppColors.primary
-                                        : AppColors.border,
+                                        ? AppColors.of(context).primary
+                                        : AppColors.of(context).border,
                                     width: isSelected ? 1.6 : 1,
                                   ),
                                 ),
@@ -172,8 +172,8 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                       height: 42,
                                       decoration: BoxDecoration(
                                         color: isSelected
-                                            ? AppColors.primary
-                                            : AppColors.background,
+                                            ? AppColors.of(context).primaryButton
+                                            : AppColors.of(context).background,
                                         borderRadius: BorderRadius.circular(
                                           12,
                                         ),
@@ -182,7 +182,7 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                         item.icon,
                                         color: isSelected
                                             ? Colors.white
-                                            : AppColors.textSecondary,
+                                            : AppColors.of(context).textSecondary,
                                         size: 22,
                                       ),
                                     ),
@@ -198,16 +198,16 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                               fontSize: 14,
                                               fontWeight: FontWeight.w700,
                                               color: isSelected
-                                                  ? AppColors.primary
-                                                  : AppColors.textPrimary,
+                                                  ? AppColors.of(context).primary
+                                                  : AppColors.of(context).textPrimary,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
                                             item.subtitle,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
-                                              color: AppColors.textSecondary,
+                                              color: AppColors.of(context).textSecondary,
                                             ),
                                           ),
                                         ],
@@ -218,8 +218,8 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                           ? Icons.check_circle_rounded
                                           : Icons.radio_button_unchecked_rounded,
                                       color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.textHint,
+                                          ? AppColors.of(context).primary
+                                          : AppColors.of(context).textHint,
                                       size: 22,
                                     ),
                                   ],
@@ -232,9 +232,9 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: AppColors.of(context).surface,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: AppColors.border),
+                            border: Border.all(color: AppColors.of(context).border),
                           ),
                           child: Column(
                             children: [
@@ -245,28 +245,28 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                       crossAxisAlignment:
                                       CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
+                                        Text(
                                           'Berat Saat Ini',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: AppColors.textSecondary,
+                                            color: AppColors.of(context).textSecondary,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           '${widget.profile.weightKg.toStringAsFixed(1)} kg',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 20,
                                             fontWeight: FontWeight.w800,
-                                            color: AppColors.textPrimary,
+                                            color: AppColors.of(context).textPrimary,
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const Icon(
+                                  Icon(
                                     Icons.arrow_forward_rounded,
-                                    color: AppColors.primary,
+                                    color: AppColors.of(context).primary,
                                   ),
                                   const SizedBox(width: 16),
                                   Expanded(
@@ -274,12 +274,12 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                       crossAxisAlignment:
                                       CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
+                                        Text(
                                           'Target Berat (kg)',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.primary,
+                                            color: AppColors.of(context).primary,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -317,33 +317,33 @@ class _WeightGoalScreenState extends State<WeightGoalScreen> {
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.carbsLight,
+                                  color: AppColors.of(context).carbsLight,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.flag_rounded,
-                                      color: AppColors.carbsOrange,
+                                      color: AppColors.of(context).carbsOrange,
                                       size: 20,
                                     ),
                                     const SizedBox(width: 8),
-                                    const Expanded(
+                                    Expanded(
                                       child: Text(
                                         'Target Kalori Harian',
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.carbsOrange,
+                                          color: AppColors.of(context).carbsOrange,
                                         ),
                                       ),
                                     ),
                                     Text(
                                       '$targetCalFormatted kcal',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w800,
-                                        color: AppColors.carbsOrange,
+                                        color: AppColors.of(context).carbsOrange,
                                       ),
                                     ),
                                   ],

@@ -36,9 +36,9 @@ class UserProfileScreen extends StatelessWidget {
       await state.clearSession();
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Akun dan seluruh data Anda telah dihapus permanen.'),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.of(context).primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -70,7 +70,7 @@ class UserProfileScreen extends StatelessWidget {
               ? 'Pengingat makan & minum diaktifkan (07:30, 12:30, 15:00, 18:30).'
               : 'Pengingat makan & minum dinonaktifkan.',
         ),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.of(context).primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -88,9 +88,9 @@ class UserProfileScreen extends StatelessWidget {
             'Keluar Akun',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
-          content: const Text(
+          content: Text(
             'Apakah Anda yakin ingin keluar dari sesi akun ini?',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppColors.of(context).textSecondary),
           ),
           actions: [
             TextButton(
@@ -111,7 +111,7 @@ class UserProfileScreen extends StatelessWidget {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.dangerRed,
+                backgroundColor: AppColors.of(context).dangerRed,
                 minimumSize: const Size(100, 42),
               ),
               child: const Text('Keluar'),
@@ -139,12 +139,12 @@ class UserProfileScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Profil Saya',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 InkWell(
@@ -163,15 +163,15 @@ class UserProfileScreen extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: AppColors.of(context).primaryLight,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.edit_outlined,
                           size: 14,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                         SizedBox(width: 5),
                         Text(
@@ -179,7 +179,7 @@ class UserProfileScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                       ],
@@ -194,9 +194,9 @@ class UserProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Row(
                 children: [
@@ -205,9 +205,9 @@ class UserProfileScreen extends StatelessWidget {
                     height: 58,
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: AppColors.of(context).primaryLight,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.primary, width: 1.5),
+                      border: Border.all(color: AppColors.of(context).primary, width: 1.5),
                     ),
                     child: (profile.photoUrl != null &&
                             profile.photoUrl!.isNotEmpty)
@@ -218,10 +218,10 @@ class UserProfileScreen extends StatelessWidget {
                                 Center(
                               child: Text(
                                 initialLetter,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
+                                  color: AppColors.of(context).primary,
                                 ),
                               ),
                             ),
@@ -229,10 +229,10 @@ class UserProfileScreen extends StatelessWidget {
                         : Center(
                             child: Text(
                               initialLetter,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                           ),
@@ -244,18 +244,18 @@ class UserProfileScreen extends StatelessWidget {
                       children: [
                         Text(
                           profile.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           profile.email,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -265,15 +265,15 @@ class UserProfileScreen extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color: AppColors.of(context).primaryLight,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             profile.activityLevel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                         ),
@@ -292,19 +292,19 @@ class UserProfileScreen extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
+                      color: AppColors.of(context).primaryLight,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.primaryBorder),
+                      border: Border.all(color: AppColors.of(context).primaryBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(
                               Icons.local_fire_department_rounded,
                               size: 16,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                             SizedBox(width: 4),
                             Text(
@@ -312,7 +312,7 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                           ],
@@ -320,18 +320,18 @@ class UserProfileScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           '${UserProfileModel.formatNumber(state.targetCalories)} kcal',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
+                        Text(
                           'per hari',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ],
@@ -343,21 +343,21 @@ class UserProfileScreen extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.carbsLight.withValues(alpha: 0.7),
+                      color: AppColors.of(context).carbsLight.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: AppColors.carbsOrange.withValues(alpha: 0.25),
+                        color: AppColors.of(context).carbsOrange.withValues(alpha: 0.25),
                       ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(
                               Icons.flag_rounded,
                               size: 16,
-                              color: AppColors.carbsOrange,
+                              color: AppColors.of(context).carbsOrange,
                             ),
                             SizedBox(width: 4),
                             Text(
@@ -365,7 +365,7 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.carbsOrange,
+                                color: AppColors.of(context).carbsOrange,
                               ),
                             ),
                           ],
@@ -373,18 +373,18 @@ class UserProfileScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           '${profile.targetWeightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Saat ini ${profile.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ],
@@ -399,31 +399,31 @@ class UserProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Informasi Pribadi',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                   ),
                   const SizedBox(height: 14),
                   _InfoRow(label: 'Usia', value: '${profile.age} tahun'),
-                  const Divider(height: 20, color: AppColors.border),
+                  Divider(height: 20, color: AppColors.of(context).border),
                   _InfoRow(label: 'Jenis Kelamin', value: profile.gender),
-                  const Divider(height: 20, color: AppColors.border),
+                  Divider(height: 20, color: AppColors.of(context).border),
                   _InfoRow(
                     label: 'Tinggi Badan',
                     value: '${profile.heightCm.toStringAsFixed(0)} cm',
                   ),
-                  const Divider(height: 20, color: AppColors.border),
+                  Divider(height: 20, color: AppColors.of(context).border),
                   _InfoRow(
                     label: 'Berat Badan Saat Ini',
                     value:
@@ -438,19 +438,19 @@ class UserProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Pengaturan Akun',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -462,19 +462,19 @@ class UserProfileScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.notifications_none_rounded,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           const SizedBox(width: 10),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Pengingat Makan & Minum',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
@@ -485,8 +485,8 @@ class UserProfileScreen extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: state.reminderEnabled
-                                  ? AppColors.primaryLight
-                                  : AppColors.background,
+                                  ? AppColors.of(context).primaryLight
+                                  : AppColors.of(context).background,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -495,8 +495,8 @@ class UserProfileScreen extends StatelessWidget {
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: state.reminderEnabled
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
+                                    ? AppColors.of(context).primary
+                                    : AppColors.of(context).textSecondary,
                               ),
                             ),
                           ),
@@ -504,7 +504,7 @@ class UserProfileScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.border),
+                  Divider(height: 18, color: AppColors.of(context).border),
 
                   // Ubah Target Berat Badan
                   InkWell(
@@ -519,14 +519,14 @@ class UserProfileScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.track_changes_rounded,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -535,41 +535,41 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.border),
+                  Divider(height: 18, color: AppColors.of(context).border),
 
                   // Ulangi Panduan Fitur
                   InkWell(
                     onTap: () {
                       state.replayGuidedTour();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('Panduan interaktif fitur dimulai.'),
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.of(context).primary,
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
                     },
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.help_outline_rounded,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -578,32 +578,32 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.border),
+                  Divider(height: 18, color: AppColors.of(context).border),
 
                   // Ubah Kata Sandi
                   InkWell(
                     onTap: () => _showChangePasswordDialog(context),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.lock_outline_rounded,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -612,32 +612,32 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.border),
+                  Divider(height: 18, color: AppColors.of(context).border),
 
                   // Hapus Akun Permanen
                   InkWell(
                     onTap: () => _showDeleteAccountDialog(context),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.delete_forever_outlined,
                             size: 20,
-                            color: AppColors.dangerRed,
+                            color: AppColors.of(context).dangerRed,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -646,14 +646,14 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.dangerRed,
+                                color: AppColors.of(context).dangerRed,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
-                            color: AppColors.dangerRed,
+                            color: AppColors.of(context).dangerRed,
                           ),
                         ],
                       ),
@@ -668,32 +668,32 @@ class UserProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Kebijakan & Privasi',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
                   InkWell(
                     onTap: () => LegalLauncher.openPrivacyPolicy(context),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.privacy_tip_outlined,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -702,30 +702,30 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.open_in_new_rounded,
                             size: 18,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.border),
+                  Divider(height: 18, color: AppColors.of(context).border),
                   InkWell(
                     onTap: () => LegalLauncher.openTerms(context),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.description_outlined,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -734,30 +734,30 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.open_in_new_rounded,
                             size: 18,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.border),
+                  Divider(height: 18, color: AppColors.of(context).border),
                   InkWell(
                     onTap: () => LegalLauncher.openDeleteAccountWeb(context),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
                           Icon(
                             Icons.public_outlined,
                             size: 20,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -766,14 +766,14 @@ class UserProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.open_in_new_rounded,
                             size: 18,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ],
                       ),
@@ -805,8 +805,8 @@ class UserProfileScreen extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: () => _confirmLogout(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.dangerLight,
-                foregroundColor: AppColors.dangerRed,
+                backgroundColor: AppColors.of(context).dangerLight,
+                foregroundColor: AppColors.of(context).dangerRed,
               ),
               icon: const Icon(Icons.logout_rounded, size: 19),
               label: const Text('Keluar'),
@@ -831,17 +831,17 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: AppColors.textSecondary,
+            color: AppColors.of(context).textSecondary,
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: AppColors.of(context).textPrimary,
           ),
         ),
       ],
@@ -887,9 +887,9 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
       if (!mounted) return;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Kata sandi berhasil diperbarui!'),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.of(context).primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -925,9 +925,9 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
               if (_error != null) ...[
                 Text(
                   _error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.dangerRed,
+                    color: AppColors.of(context).dangerRed,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1081,12 +1081,12 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
       ),
-      title: const Text(
+      title: Text(
         'Hapus Akun Permanen',
         style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w800,
-          color: AppColors.dangerRed,
+          color: AppColors.of(context).dangerRed,
         ),
       ),
       content: Form(
@@ -1096,21 +1096,21 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Tindakan ini tidak dapat dibatalkan. Seluruh data berikut akan dihapus permanen:\n• Akun login (Firebase Auth)\n• Profil, jurnal makanan, catatan air, riwayat berat, meal plan, & rekomendasi\n• Foto makanan dan foto profil',
                 style: TextStyle(
                   fontSize: 12.5,
                   height: 1.45,
-                  color: AppColors.textSecondary,
+                  color: AppColors.of(context).textSecondary,
                 ),
               ),
               const SizedBox(height: 12),
               if (_error != null) ...[
                 Text(
                   _error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.dangerRed,
+                    color: AppColors.of(context).dangerRed,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1136,17 +1136,17 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 children: [
                   Checkbox(
                     value: _confirmed,
-                    activeColor: AppColors.dangerRed,
+                    activeColor: AppColors.of(context).dangerRed,
                     onChanged: _isDeleting
                         ? null
                         : (v) => setState(() => _confirmed = v ?? false),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Saya memahami semua data akun akan dihapus secara permanen.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                   ),
@@ -1181,7 +1181,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         ElevatedButton(
           onPressed: _isDeleting ? null : _handleDelete,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.dangerRed,
+            backgroundColor: const Color(0xFFDC2626),
             foregroundColor: Colors.white,
             minimumSize: const Size(120, 42),
           ),

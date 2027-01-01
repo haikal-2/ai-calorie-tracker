@@ -78,7 +78,7 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => state.syncFromBackend(),
-          color: AppColors.primary,
+          color: AppColors.of(context).primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -91,23 +91,23 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                     IconButton(
                       tooltip: 'Kembali',
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).surface,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Riwayat Kalori',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                     ),
@@ -117,15 +117,15 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
+                        color: AppColors.of(context).primaryLight,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         monthYearLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ),
@@ -154,13 +154,13 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                           width: 52,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.surface,
+                                ? AppColors.of(context).primaryButton
+                                : AppColors.of(context).surface,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.border,
+                                  ? AppColors.of(context).primaryButton
+                                  : AppColors.of(context).border,
                             ),
                           ),
                           child: Column(
@@ -173,7 +173,7 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                                   fontWeight: FontWeight.w600,
                                   color: isSelected
                                       ? Colors.white70
-                                      : AppColors.textSecondary,
+                                      : AppColors.of(context).textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -184,7 +184,7 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                                   fontWeight: FontWeight.w800,
                                   color: isSelected
                                       ? Colors.white
-                                      : AppColors.textPrimary,
+                                      : AppColors.of(context).textPrimary,
                                 ),
                               ),
                             ],
@@ -200,9 +200,9 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.of(context).surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,12 +214,12 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Grafik Kalori 7 Hari',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -227,9 +227,9 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                                   avgCalories > 0
                                       ? 'Rata-rata ${UserProfileModel.formatNumber(avgCalories)} kcal / hari tercatat'
                                       : 'Belum ada data kalori minggu ini',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.of(context).textSecondary,
                                   ),
                                 ),
                               ],
@@ -242,15 +242,15 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
+                              color: AppColors.of(context).primaryLight,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               'Target ${UserProfileModel.formatNumber(targetCal)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                           ),
@@ -277,13 +277,13 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
 
                             Color barColor;
                             if (cal == 0) {
-                              barColor = AppColors.border;
+                              barColor = AppColors.of(context).border;
                             } else if (isOverTarget) {
-                              barColor = AppColors.carbsOrange;
+                              barColor = AppColors.of(context).carbsOrange;
                             } else if (isSelected) {
-                              barColor = AppColors.primary;
+                              barColor = AppColors.of(context).primary;
                             } else {
-                              barColor = AppColors.primary.withValues(
+                              barColor = AppColors.of(context).primary.withValues(
                                 alpha: 0.65,
                               );
                             }
@@ -315,8 +315,8 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                                           ? FontWeight.w800
                                           : FontWeight.w500,
                                       color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.textSecondary,
+                                          ? AppColors.of(context).primary
+                                          : AppColors.of(context).textSecondary,
                                     ),
                                   ),
                                 ],
@@ -334,9 +334,9 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.of(context).surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.of(context).border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,33 +347,33 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                           Expanded(
                             child: Text(
                               'Catatan $fullDateLabel',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: AppColors.of(context).textPrimary,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             '${UserProfileModel.formatNumber(selectedTotalCal)} kcal',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      const Divider(height: 1, color: AppColors.border),
+                      Divider(height: 1, color: AppColors.of(context).border),
                       const SizedBox(height: 12),
                       if (displayedMeals.isEmpty)
-                        const Text(
+                        Text(
                           'Belum ada catatan makanan pada tanggal ini.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         )
                       else
@@ -389,18 +389,18 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                                     children: [
                                       Text(
                                         meal.name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.of(context).textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         '${meal.mealCategory} • ${meal.time}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.textSecondary,
+                                          color: AppColors.of(context).textSecondary,
                                         ),
                                       ),
                                     ],
@@ -408,10 +408,10 @@ class _CalorieHistoryScreenState extends State<CalorieHistoryScreen> {
                                 ),
                                 Text(
                                   '${meal.calories} kcal',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.carbsOrange,
+                                    color: AppColors.of(context).carbsOrange,
                                   ),
                                 ),
                               ],

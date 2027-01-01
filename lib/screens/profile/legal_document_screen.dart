@@ -21,15 +21,15 @@ class LegalDocumentScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: AppColors.of(context).textPrimary,
           ),
         ),
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.of(context).surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(color: AppColors.of(context).textPrimary),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -39,10 +39,10 @@ class LegalDocumentScreen extends StatelessWidget {
             children: [
               Text(
                 'Terakhir diperbarui: $lastUpdated',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: AppColors.of(context).textSecondary,
                 ),
               ),
               if (externalUrlNote != null) ...[
@@ -51,16 +51,16 @@ class LegalDocumentScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
+                    color: AppColors.of(context).primaryLight,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primaryBorder),
+                    border: Border.all(color: AppColors.of(context).primaryBorder),
                   ),
                   child: Text(
                     externalUrlNote!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
-                      color: AppColors.primary,
+                      color: AppColors.of(context).primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -75,19 +75,19 @@ class LegalDocumentScreen extends StatelessWidget {
                     children: [
                       Text(
                         section.heading,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         section.body,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           height: 1.55,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                         ),
                       ),
                     ],

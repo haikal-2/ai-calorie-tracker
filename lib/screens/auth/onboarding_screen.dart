@@ -70,16 +70,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.eco_rounded, color: AppColors.primary, size: 22),
+                      Icon(Icons.eco_rounded, color: AppColors.of(context).primary, size: 22),
                       SizedBox(width: 8),
                       Text(
                         'AI Calorie Tracker',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                     ],
@@ -91,10 +91,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         MaterialPageRoute(builder: (_) => const LoginScreen()),
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       'Lewati',
                       style: TextStyle(
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -122,10 +122,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: 220,
                           height: 220,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color: AppColors.of(context).primaryLight,
                             borderRadius: BorderRadius.circular(28),
                             border: Border.all(
-                              color: AppColors.primaryBorder,
+                              color: AppColors.of(context).primaryBorder,
                               width: 1.5,
                             ),
                           ),
@@ -134,11 +134,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               width: 96,
                               height: 96,
                               decoration: BoxDecoration(
-                                color: AppColors.surface,
+                                color: AppColors.of(context).surface,
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.12),
+                                    color: AppColors.of(context).primary.withValues(alpha: 0.12),
                                     blurRadius: 16,
                                     offset: const Offset(0, 6),
                                   ),
@@ -147,7 +147,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               child: Icon(
                                 slide.icon,
                                 size: 46,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                           ),
@@ -161,13 +161,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color: AppColors.of(context).primaryLight,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
                             slide.badge,
-                            style: const TextStyle(
-                              color: AppColors.primary,
+                            style: TextStyle(
+                              color: AppColors.of(context).primary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -179,11 +179,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             height: 1.3,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -192,10 +192,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide.desc,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             height: 1.5,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ],
@@ -215,7 +215,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     height: 7,
                     width: isActive ? 24 : 7,
                     decoration: BoxDecoration(
-                      color: isActive ? AppColors.primary : AppColors.border,
+                      color: isActive ? AppColors.of(context).primary : AppColors.of(context).border,
                       borderRadius: BorderRadius.circular(10),
                     ),
                   );

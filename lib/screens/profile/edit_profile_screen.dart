@@ -96,9 +96,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.photo_library_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.of(context).primary,
                   ),
                   title: const Text('Pilih dari Galeri'),
                   subtitle: const Text('Menggunakan Android Photo Picker'),
@@ -108,9 +108,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.camera_alt_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.of(context).primary,
                   ),
                   title: const Text('Ambil Foto dengan Kamera'),
                   onTap: () {
@@ -147,9 +147,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (bytes.lengthInBytes > 5 * 1024 * 1024) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Ukuran foto profil maksimal 5 MB.'),
-            backgroundColor: AppColors.dangerRed,
+            backgroundColor: AppColors.of(context).dangerRed,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -172,9 +172,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Gagal memilih foto profil. Silakan coba lagi.'),
-          backgroundColor: AppColors.dangerRed,
+          backgroundColor: AppColors.of(context).dangerRed,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -221,9 +221,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Perubahan profil dan target kalori berhasil disimpan!'),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.of(context).primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -233,16 +233,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message),
-          backgroundColor: AppColors.dangerRed,
+          backgroundColor: AppColors.of(context).dangerRed,
           behavior: SnackBarBehavior.floating,
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Gagal menyimpan perubahan profil. Coba lagi.'),
-          backgroundColor: AppColors.dangerRed,
+          backgroundColor: AppColors.of(context).dangerRed,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -274,24 +274,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     IconButton(
                       tooltip: 'Kembali',
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
                         size: 20,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).surface,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Edit Profil',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                   ],
@@ -311,10 +311,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               height: 82,
                               clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
-                                color: AppColors.primaryLight,
+                                color: AppColors.of(context).primaryLight,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: AppColors.primary,
+                                  color: AppColors.of(context).primary,
                                   width: 2,
                                 ),
                               ),
@@ -332,10 +332,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               Center(
                                                 child: Text(
                                                   initialLetter,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 30,
                                                     fontWeight: FontWeight.w800,
-                                                    color: AppColors.primary,
+                                                    color: AppColors.of(context).primary,
                                                   ),
                                                 ),
                                               ),
@@ -343,10 +343,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   : Center(
                                       child: Text(
                                         initialLetter,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 30,
                                           fontWeight: FontWeight.w800,
-                                          color: AppColors.primary,
+                                          color: AppColors.of(context).primary,
                                         ),
                                       ),
                                     ),
@@ -358,7 +358,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 width: 28,
                                 height: 28,
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary,
+                                  color: AppColors.of(context).primaryButton,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: Colors.white,
@@ -378,12 +378,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: _isSaving ? null : _showPhotoSourcePicker,
-                        child: const Text(
+                        child: Text(
                           'Ubah Foto Profil',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                           ),
                         ),
                       ),
@@ -393,12 +393,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 22),
 
                 // Input Nama Lengkap
-                const Text(
+                Text(
                   'Nama Lengkap',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -423,12 +423,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Usia (tahun)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -452,12 +452,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Jenis Kelamin',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -465,7 +465,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             height: 50,
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: AppColors.border.withValues(alpha: 0.6),
+                              color: AppColors.of(context).border.withValues(alpha: 0.6),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -490,12 +490,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Tinggi Badan (cm)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -515,12 +515,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Berat Badan (kg)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -540,12 +540,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 20),
 
                 // Pilihan Tingkat Aktivitas Fisik
-                const Text(
+                Text(
                   'Tingkat Aktivitas Fisik',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -567,13 +567,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primaryLight.withValues(alpha: 0.45)
-                              : AppColors.surface,
+                              ? AppColors.of(context).primaryLight.withValues(alpha: 0.45)
+                              : AppColors.of(context).surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? AppColors.of(context).primary
+                                : AppColors.of(context).border,
                             width: isSelected ? 1.6 : 1,
                           ),
                         ),
@@ -589,16 +589,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.textPrimary,
+                                          ? AppColors.of(context).primary
+                                          : AppColors.of(context).textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     item.subtitle,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.of(context).textSecondary,
                                     ),
                                   ),
                                 ],
@@ -609,8 +609,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   ? Icons.check_circle_rounded
                                   : Icons.radio_button_unchecked_rounded,
                               color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textHint,
+                                  ? AppColors.of(context).primary
+                                  : AppColors.of(context).textHint,
                               size: 22,
                             ),
                           ],
@@ -658,7 +658,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.surface : Colors.transparent,
+            color: isSelected ? AppColors.of(context).surface : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
             boxShadow: isSelected
                 ? [
@@ -675,7 +675,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              color: isSelected ? AppColors.of(context).primary : AppColors.of(context).textSecondary,
             ),
           ),
         ),

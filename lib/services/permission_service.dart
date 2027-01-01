@@ -133,10 +133,10 @@ class PermissionService {
           ),
           content: Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.45,
-              color: AppColors.textSecondary,
+              color: AppColors.of(dialogContext).textSecondary,
             ),
           ),
           actions: [
@@ -176,10 +176,10 @@ class PermissionService {
           ),
           content: Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.45,
-              color: AppColors.textSecondary,
+              color: AppColors.of(dialogContext).textSecondary,
             ),
           ),
           actions: [

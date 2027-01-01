@@ -134,7 +134,7 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${updated.name} berhasil diperbarui!'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.of(context).primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -158,7 +158,7 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${newFood.name} ditambahkan ke $_selectedCategory!'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.of(context).primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -184,15 +184,15 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                     IconButton(
                       tooltip: 'Kembali',
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
                         size: 20,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                       style: IconButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        backgroundColor: AppColors.of(context).surface,
+                        side: BorderSide(color: AppColors.of(context).border),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -200,10 +200,10 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                       widget.existingItem != null
                           ? 'Edit Catatan Makanan'
                           : 'Tambah Makanan Manual',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.of(context).textPrimary,
                       ),
                     ),
                   ],
@@ -211,12 +211,12 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                 const SizedBox(height: 20),
 
                 // Isi Cepat Menu Populer
-                const Text(
+                Text(
                   'Isi Cepat Menu Populer',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -227,14 +227,14 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                     return ActionChip(
                       label: Text(
                         preset.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
-                      backgroundColor: AppColors.primaryLight,
-                      side: const BorderSide(color: AppColors.primaryBorder),
+                      backgroundColor: AppColors.of(context).primaryLight,
+                      side: BorderSide(color: AppColors.of(context).primaryBorder),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -245,12 +245,12 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                 const SizedBox(height: 18),
 
                 // Kategori Waktu Makan (Grid 2x2)
-                const Text(
+                Text(
                   'Kategori Waktu Makan',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -274,13 +274,13 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primaryLight
-                              : AppColors.surface,
+                              ? AppColors.of(context).primaryLight
+                              : AppColors.of(context).surface,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? AppColors.of(context).primary
+                                : AppColors.of(context).border,
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
@@ -290,8 +290,8 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                                ? AppColors.of(context).primary
+                                : AppColors.of(context).textSecondary,
                           ),
                         ),
                       ),
@@ -301,12 +301,12 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                 const SizedBox(height: 18),
 
                 // Nama Makanan / Minuman
-                const Text(
+                Text(
                   'Nama Makanan / Minuman',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -333,12 +333,12 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Ukuran Porsi',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -357,21 +357,21 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Kalori (kkal)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _caloriesController,
                             keyboardType: TextInputType.number,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.carbsOrange,
+                              color: AppColors.of(context).carbsOrange,
                             ),
                             decoration: const InputDecoration(hintText: '55'),
                             validator: InputValidators.validateCalories,
@@ -384,12 +384,12 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                 const SizedBox(height: 18),
 
                 // Kandungan Nutrisi (Opsional)
-                const Text(
+                Text(
                   'Kandungan Nutrisi (Opsional)',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -398,7 +398,7 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                     Expanded(
                       child: _NutrientInput(
                         label: 'Protein (g)',
-                        labelColor: AppColors.primary,
+                        labelColor: AppColors.of(context).primary,
                         controller: _proteinController,
                         hint: '3',
                       ),
@@ -407,7 +407,7 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                     Expanded(
                       child: _NutrientInput(
                         label: 'Karbo (g)',
-                        labelColor: AppColors.carbsOrange,
+                        labelColor: AppColors.of(context).carbsOrange,
                         controller: _carbsController,
                         hint: '9',
                       ),
@@ -416,7 +416,7 @@ class _AddFoodManualScreenState extends State<AddFoodManualScreen> {
                     Expanded(
                       child: _NutrientInput(
                         label: 'Lemak (g)',
-                        labelColor: AppColors.textPrimary,
+                        labelColor: AppColors.of(context).textPrimary,
                         controller: _fatController,
                         hint: '1',
                       ),

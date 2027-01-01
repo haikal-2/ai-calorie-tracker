@@ -11,44 +11,45 @@ class HealthDisclaimerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.carbsLight.withValues(alpha: 0.65),
+        color: c.carbsLight.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.carbsOrange.withValues(alpha: 0.3),
+          color: c.carbsOrange.withValues(alpha: 0.35),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.health_and_safety_outlined,
             size: 20,
-            color: AppColors.carbsOrange,
+            color: c.carbsOrange,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Penyangkalan Kesehatan & Nutrisi',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: c.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   customMessage ?? defaultMessage,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     height: 1.45,
-                    color: AppColors.textSecondary,
+                    color: c.textSecondary,
                   ),
                 ),
               ],

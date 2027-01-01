@@ -50,7 +50,7 @@ class DashboardScreen extends StatelessWidget {
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () => state.syncFromBackend(),
-        color: AppColors.primary,
+        color: AppColors.of(context).primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -64,8 +64,8 @@ class DashboardScreen extends StatelessWidget {
                   width: 44,
                   height: 44,
                   clipBehavior: Clip.antiAlias,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryLight,
+                  decoration: BoxDecoration(
+                    color: AppColors.of(context).primaryLight,
                     shape: BoxShape.circle,
                   ),
                   child: (state.profile.photoUrl != null &&
@@ -78,10 +78,10 @@ class DashboardScreen extends StatelessWidget {
                               firstName.isNotEmpty
                                   ? firstName[0].toUpperCase()
                                   : 'U',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.of(context).primary,
                               ),
                             ),
                           ),
@@ -91,10 +91,10 @@ class DashboardScreen extends StatelessWidget {
                             firstName.isNotEmpty
                                 ? firstName[0].toUpperCase()
                                 : 'U',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                         ),
@@ -106,19 +106,19 @@ class DashboardScreen extends StatelessWidget {
                     children: [
                       Text(
                         _getFormattedDate(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.of(context).textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Halo, $firstName! 👋',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                     ],
@@ -137,23 +137,23 @@ class DashboardScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.border),
+                    backgroundColor: AppColors.of(context).surface,
+                    side: BorderSide(color: AppColors.of(context).border),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.history_rounded,
                     size: 16,
-                    color: AppColors.primary,
+                    color: AppColors.of(context).primary,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Riwayat',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                   ),
                 ),
@@ -167,12 +167,12 @@ class DashboardScreen extends StatelessWidget {
               key: calorieCardKey,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColors.of(context).surface,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.of(context).border),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.04),
+                    color: AppColors.of(context).primary.withValues(alpha: 0.04),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -184,14 +184,14 @@ class DashboardScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Sisa Kalori Hari Ini',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ),
@@ -203,16 +203,16 @@ class DashboardScreen extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color: AppColors.of(context).primaryLight,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             'Target ${UserProfileModel.formatNumber(state.targetCalories)} kcal',
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                         ),
@@ -227,18 +227,18 @@ class DashboardScreen extends StatelessWidget {
                           text: UserProfileModel.formatNumber(
                             state.remainingCalories,
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.of(context).textPrimary,
                           ),
                         ),
-                        const TextSpan(
+                        TextSpan(
                           text: ' kcal tersisa',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ],
@@ -250,9 +250,9 @@ class DashboardScreen extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: state.calorieProgress,
                       minHeight: 8,
-                      backgroundColor: AppColors.border,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
+                      backgroundColor: AppColors.of(context).border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.of(context).primary,
                       ),
                     ),
                   ),
@@ -264,20 +264,20 @@ class DashboardScreen extends StatelessWidget {
                         child: Text(
                           'Dikonsumsi: ${UserProfileModel.formatNumber(state.consumedCalories)} kcal',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: AppColors.of(context).textSecondary,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         '$percentConsumed%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ],
@@ -292,7 +292,7 @@ class DashboardScreen extends StatelessWidget {
                           label: 'Protein',
                           current: state.totalProtein,
                           target: state.targetProtein,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -301,7 +301,7 @@ class DashboardScreen extends StatelessWidget {
                           label: 'Karbo',
                           current: state.totalCarbs,
                           target: state.targetCarbs,
-                          color: AppColors.carbsOrange,
+                          color: AppColors.of(context).carbsOrange,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -310,7 +310,7 @@ class DashboardScreen extends StatelessWidget {
                           label: 'Lemak',
                           current: state.totalFat,
                           target: state.targetFat,
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(context).textPrimary,
                         ),
                       ),
                     ],
@@ -330,11 +330,11 @@ class DashboardScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primaryButton,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.25),
+                            color: AppColors.of(context).primaryButton.withValues(alpha: 0.25),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -378,16 +378,16 @@ class DashboardScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
+                        color: AppColors.of(context).primaryLight,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.primaryBorder),
+                        border: Border.all(color: AppColors.of(context).primaryBorder),
                       ),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
                             Icons.edit_note_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.of(context).primary,
                             size: 24,
                           ),
                           SizedBox(height: 10),
@@ -396,7 +396,7 @@ class DashboardScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: AppColors.of(context).primary,
                             ),
                           ),
                           SizedBox(height: 2),
@@ -404,7 +404,7 @@ class DashboardScreen extends StatelessWidget {
                             'Buka Food Journal',
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -430,9 +430,9 @@ class DashboardScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColors.of(context).surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: Row(
                   children: [
@@ -440,12 +440,12 @@ class DashboardScreen extends StatelessWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: AppColors.waterLight,
+                        color: AppColors.of(context).waterLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.water_drop_rounded,
-                        color: AppColors.waterBlue,
+                        color: AppColors.of(context).waterBlue,
                         size: 22,
                       ),
                     ),
@@ -454,20 +454,20 @@ class DashboardScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Konsumsi Air Putih',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${UserProfileModel.formatNumber(state.waterMl)} / ${UserProfileModel.formatNumber(state.waterTargetMl)} ml (${state.waterGlasses} gelas)',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -483,15 +483,15 @@ class DashboardScreen extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.waterLight,
+                          color: AppColors.of(context).waterLight,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Text(
+                        child: Text(
                           '+250 ml',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.waterBlue,
+                            color: AppColors.of(context).waterBlue,
                           ),
                         ),
                       ),
@@ -520,9 +520,9 @@ class DashboardScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColors.of(context).surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.of(context).border),
                 ),
                 child: Row(
                   children: [
@@ -530,12 +530,12 @@ class DashboardScreen extends StatelessWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
+                        color: AppColors.of(context).primaryLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.monitor_weight_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                         size: 22,
                       ),
                     ),
@@ -544,20 +544,20 @@ class DashboardScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Perkembangan Berat Badan',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: AppColors.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Saat ini ${state.profile.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg • Target ${state.profile.targetWeightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -569,15 +569,15 @@ class DashboardScreen extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
+                        color: AppColors.of(context).primaryLight,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         weightDiffText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ),
@@ -593,8 +593,8 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _ShortcutCard(
                     icon: Icons.restaurant_menu_rounded,
-                    iconBg: AppColors.carbsLight,
-                    iconColor: AppColors.carbsOrange,
+                    iconBg: AppColors.of(context).carbsLight,
+                    iconColor: AppColors.of(context).carbsOrange,
                     title: 'Rekomendasi',
                     subtitle: 'Menu sehat',
                     onTap: () {
@@ -611,8 +611,8 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _ShortcutCard(
                     icon: Icons.calendar_today_rounded,
-                    iconBg: AppColors.primaryLight,
-                    iconColor: AppColors.primary,
+                    iconBg: AppColors.of(context).primaryLight,
+                    iconColor: AppColors.of(context).primary,
                     title: 'Meal Planner',
                     subtitle: 'Rencana menu',
                     onTap: () {
@@ -654,7 +654,7 @@ class _MacroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.of(context).background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -671,10 +671,10 @@ class _MacroCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '$current / $target g',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: AppColors.of(context).textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -683,7 +683,7 @@ class _MacroCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 5,
-              backgroundColor: AppColors.border,
+              backgroundColor: AppColors.of(context).border,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -718,9 +718,9 @@ class _ShortcutCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: AppColors.of(context).surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: AppColors.of(context).border),
         ),
         child: Row(
           children: [
@@ -740,17 +740,17 @@ class _ShortcutCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: AppColors.of(context).textSecondary,
                     ),
                   ),
                 ],
