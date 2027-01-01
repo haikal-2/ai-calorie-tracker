@@ -560,6 +560,7 @@ class _WeightLineChartPainter extends CustomPainter {
         text: TextSpan(
           text: weights[i].toStringAsFixed(1).replaceAll('.', ','),
           style: TextStyle(
+            fontFamily: 'Roboto',
             fontSize: 11,
             fontWeight: FontWeight.w700,
             color: labelColor,

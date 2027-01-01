@@ -104,8 +104,8 @@ class WaterTrackerScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    RichText(
-                      text: TextSpan(
+                    Text.rich(
+                      TextSpan(
                         children: [
                           TextSpan(
                             text: UserProfileModel.formatNumber(state.waterMl),
