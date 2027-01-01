@@ -306,13 +306,17 @@ class UserProfileScreen extends StatelessWidget {
                               size: 16,
                               color: AppColors.of(context).primary,
                             ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Target Kalori',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.of(context).primary,
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Target Kalori',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.of(context).primary,
+                                ),
                               ),
                             ),
                           ],
@@ -359,13 +363,17 @@ class UserProfileScreen extends StatelessWidget {
                               size: 16,
                               color: AppColors.of(context).carbsOrange,
                             ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Target Berat',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.of(context).carbsOrange,
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Target Berat',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.of(context).carbsOrange,
+                                ),
                               ),
                             ),
                           ],

@@ -137,4 +137,35 @@ void main() {
     );
     expect(scaffold.backgroundColor, AppPalette.dark.background);
   });
+
+  testWidgets('DashboardScreen renders cleanly without overflow or wrap at 360px', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final state = AppState();
+    await tester.pumpWidget(
+      AppStateScope(
+        appState: state,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.dark,
+          home: const MainNavScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final rekFinder = find.text('Rekomendasi');
+    expect(rekFinder, findsOneWidget);
+    final rekText = tester.widget<Text>(rekFinder);
+    expect(rekText.maxLines, 1);
+    expect(find.textContaining('👋'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

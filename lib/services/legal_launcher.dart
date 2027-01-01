@@ -119,12 +119,12 @@ class LegalLauncher {
               'Versi web halaman ini tersedia pada endpoint /delete-account di domain HTTPS backend produksi Anda untuk dimasukkan ke Google Play Console.',
           sections: [
             LegalSection(
-              heading: 'Cara 1 — Hapus Langsung di Aplikasi (Instan)',
+              heading: 'Cara 1: Hapus Langsung di Aplikasi (Instan)',
               body:
                   'Masuk ke akun Anda -> buka tab Profile -> pilih "Hapus Akun Permanen" -> masukkan kata sandi untuk verifikasi ulang -> konfirmasi penghapusan.',
             ),
             LegalSection(
-              heading: 'Cara 2 — Permintaan Lewat Web / Email',
+              heading: 'Cara 2: Permintaan Lewat Web / Email',
               body:
                   'Jika Anda sudah menghapus instalasi aplikasi atau tidak dapat masuk, kirim email dari alamat terdaftar Anda ke support@kelompokkeren.app dengan subjek "Permintaan Hapus Akun AI Calorie Tracker". Permintaan diproses maksimal 7 hari kerja.',
             ),

@@ -27,621 +27,680 @@ class DashboardScreen extends StatelessWidget {
 
   String _getFormattedDate() {
     final now = DateTime.now();
-    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
+    const days = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
     ];
-    final dayName = days[now.weekday - 1];
-    final monthName = months[now.month - 1];
-    return '$dayName, ${now.day} $monthName ${now.year}';
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ags',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]} ${now.year}';
   }
+
+  String _formatDecimal(double value) =>
+      value.toStringAsFixed(1).replaceAll('.', ',');
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final state = AppStateScope.of(context);
     final String firstName = state.profile.name.split(' ').first;
     final int percentConsumed = (state.calorieProgress * 100).round();
-    final double weightDiff = state.weightDifference;
-    final String weightDiffText = weightDiff <= 0
-        ? '${weightDiff.toStringAsFixed(1).replaceAll('.', ',')} kg'
-        : '+${weightDiff.toStringAsFixed(1).replaceAll('.', ',')} kg';
+    final double waterProgress = state.waterTargetMl > 0
+        ? (state.waterMl / state.waterTargetMl).clamp(0.0, 1.0)
+        : 0.0;
+
+    final double currentWeight = state.profile.weightKg;
+    final double targetWeight = state.profile.targetWeightKg;
+    final double weightGap = (targetWeight - currentWeight).abs();
+    final String weightStatus = weightGap < 0.1
+        ? 'Tercapai'
+        : 'Sisa ${_formatDecimal(weightGap)} kg';
 
     return SafeArea(
+      bottom: false,
       child: RefreshIndicator(
         onRefresh: () => state.syncFromBackend(),
-        color: AppColors.of(context).primary,
+        color: c.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Profil, Tanggal & Tombol Riwayat
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: AppColors.of(context).primaryLight,
-                    shape: BoxShape.circle,
-                  ),
-                  child: (state.profile.photoUrl != null &&
-                          state.profile.photoUrl!.isNotEmpty)
-                      ? Image.network(
-                          state.profile.photoUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Center(
-                            child: Text(
-                              firstName.isNotEmpty
-                                  ? firstName[0].toUpperCase()
-                                  : 'U',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.of(context).primary,
-                              ),
-                            ),
-                          ),
-                        )
-                      : Center(
-                          child: Text(
-                            firstName.isNotEmpty
-                                ? firstName[0].toUpperCase()
-                                : 'U',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.of(context).primary,
-                            ),
-                          ),
-                        ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _getFormattedDate(),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.of(context).textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Halo, $firstName! 👋',
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.of(context).textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Tombol Riwayat
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const CalorieHistoryScreen(),
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    backgroundColor: AppColors.of(context).surface,
-                    side: BorderSide(color: AppColors.of(context).border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                  icon: Icon(
-                    Icons.history_rounded,
-                    size: 16,
-                    color: AppColors.of(context).primary,
-                  ),
-                  label: Text(
-                    'Riwayat',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.of(context).textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const SyncStatusBanner(),
-
-            // Kartu Utama Sisa Kalori & Makro Nutrisi
-            Container(
-              key: calorieCardKey,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: AppColors.of(context).surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.of(context).border),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.of(context).primary.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Header ringkas tanpa dekorasi berlebih
+              Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Sisa Kalori Hari Ini',
+                  _ProfileAvatar(
+                    photoUrl: state.profile.photoUrl,
+                    firstName: firstName,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _getFormattedDate(),
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.of(context).textSecondary,
+                            fontSize: 12,
+                            color: c.textSecondary,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.of(context).primaryLight,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            'Target ${UserProfileModel.formatNumber(state.targetCalories)} kcal',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.of(context).primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: UserProfileModel.formatNumber(
-                            state.remainingCalories,
-                          ),
+                        const SizedBox(height: 1),
+                        Text(
+                          'Halo, $firstName',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.of(context).textPrimary,
-                          ),
-                        ),
-                        TextSpan(
-                          text: ' kcal tersisa',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.of(context).textSecondary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            color: c.textPrimary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: state.calorieProgress,
-                      minHeight: 8,
-                      backgroundColor: AppColors.of(context).border,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.of(context).primary,
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CalorieHistoryScreen(),
+                        ),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      foregroundColor: c.textSecondary,
+                    ),
+                    icon: Icon(Icons.history_rounded, size: 18, color: c.primary),
+                    label: Text(
+                      'Riwayat',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Dikonsumsi: ${UserProfileModel.formatNumber(state.consumedCalories)} kcal',
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.of(context).textSecondary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '$percentConsumed%',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.of(context).primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 3 Kotak Makro (Protein, Karbo, Lemak)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MacroCard(
-                          label: 'Protein',
-                          current: state.totalProtein,
-                          target: state.targetProtein,
-                          color: AppColors.of(context).primary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MacroCard(
-                          label: 'Karbo',
-                          current: state.totalCarbs,
-                          target: state.targetCarbs,
-                          color: AppColors.of(context).carbsOrange,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MacroCard(
-                          label: 'Lemak',
-                          current: state.totalFat,
-                          target: state.targetFat,
-                          color: AppColors.of(context).textPrimary,
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 18),
+              const SyncStatusBanner(),
 
-            // Dua Tombol Aksi Utama (Scan Foto AI & Catat Manual)
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: onOpenScan,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.of(context).primaryButton,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.of(context).primaryButton.withValues(alpha: 0.25),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.camera_alt_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            'Scan Foto AI',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Deteksi kalori otomatis',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: InkWell(
-                    onTap: onOpenJournal,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.of(context).primaryLight,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.of(context).primaryBorder),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.edit_note_rounded,
-                            color: AppColors.of(context).primary,
-                            size: 24,
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            'Catat Manual',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.of(context).primary,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Buka Food Journal',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.of(context).textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            // Kartu Konsumsi Air Putih
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const WaterTrackerScreen(),
-                  ),
-                );
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.all(14),
+              // Fokus utama: ringkasan sisa kalori dan makro tanpa kotak bersarang
+              Container(
+                key: calorieCardKey,
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.of(context).surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.of(context).border),
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: c.border),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppColors.of(context).waterLight,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.water_drop_rounded,
-                        color: AppColors.of(context).waterBlue,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Konsumsi Air Putih',
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Sisa Kalori Hari Ini',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.of(context).textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: c.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${UserProfileModel.formatNumber(state.waterMl)} / ${UserProfileModel.formatNumber(state.waterTargetMl)} ml (${state.waterGlasses} gelas)',
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'dari ${UserProfileModel.formatNumber(state.targetCalories)} kcal',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            UserProfileModel.formatNumber(
+                              state.remainingCalories,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 38,
+                              height: 1.05,
+                              letterSpacing: -1.0,
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                              color: c.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'kcal tersisa',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: state.calorieProgress,
+                        minHeight: 8,
+                        backgroundColor: c.border,
+                        valueColor: AlwaysStoppedAnimation<Color>(c.primary),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Dikonsumsi ${UserProfileModel.formatNumber(state.consumedCalories)} kcal',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.of(context).textSecondary,
+                              fontWeight: FontWeight.w500,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                              color: c.textSecondary,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    InkWell(
-                      key: waterAddKey,
-                      onTap: () => state.addWater(250),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.of(context).waterLight,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '+250 ml',
+                        const SizedBox(width: 8),
+                        Text(
+                          '$percentConsumed%',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.of(context).waterBlue,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: c.primary,
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Divider(height: 1, color: c.border),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MacroMetric(
+                            label: 'Protein',
+                            current: state.totalProtein,
+                            target: state.targetProtein,
+                            color: c.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: _MacroMetric(
+                            label: 'Karbo',
+                            current: state.totalCarbs,
+                            target: state.targetCarbs,
+                            color: c.carbsOrange,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: _MacroMetric(
+                            label: 'Lemak',
+                            current: state.totalFat,
+                            target: state.targetFat,
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-            // Kartu Perkembangan Berat Badan (Tappable ke Progress Tracking)
-            InkWell(
-              onTap: () {
-                if (onOpenProgress != null) {
-                  onOpenProgress!();
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ProgressTrackingScreen(),
+              // Hierarki aksi asimetris: Scan sebagai aksi utama, Manual sekunder
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Material(
+                      color: c.primaryButton,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        onTap: onOpenScan,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          height: 54,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.camera_alt_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Scan Foto AI',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  );
-                }
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.all(14),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: Material(
+                      color: c.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(color: c.border),
+                      ),
+                      child: InkWell(
+                        onTap: onOpenJournal,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          height: 54,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.edit_note_rounded,
+                                color: c.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Catat',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Bagian pelacakan harian dalam satu grup rapi berpemisah tipis
+              _SectionHeading(title: 'Pelacakan Harian'),
+              const SizedBox(height: 10),
+              Container(
                 decoration: BoxDecoration(
-                  color: AppColors.of(context).surface,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.of(context).border),
+                  border: Border.all(color: c.border),
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppColors.of(context).primaryLight,
-                        borderRadius: BorderRadius.circular(12),
+                    InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const WaterTrackerScreen(),
+                          ),
+                        );
+                      },
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
                       ),
-                      child: Icon(
-                        Icons.monitor_weight_outlined,
-                        color: AppColors.of(context).primary,
-                        size: 22,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.water_drop_rounded,
+                              color: c.waterBlue,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Air putih',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: c.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${UserProfileModel.formatNumber(state.waterMl)} / ${UserProfileModel.formatNumber(state.waterTargetMl)} ml (${state.waterGlasses} gelas)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      color: c.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: waterProgress,
+                                      minHeight: 4,
+                                      backgroundColor: c.border,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        c.waterBlue,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Material(
+                              color: c.waterLight,
+                              borderRadius: BorderRadius.circular(10),
+                              child: InkWell(
+                                key: waterAddKey,
+                                onTap: () => state.addWater(250),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 38,
+                                    minWidth: 68,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    '+250 ml',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: c.waterBlue,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Perkembangan Berat Badan',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.of(context).textPrimary,
+                    Divider(height: 1, indent: 52, color: c.border),
+                    InkWell(
+                      onTap: () {
+                        if (onOpenProgress != null) {
+                          onOpenProgress!();
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ProgressTrackingScreen(),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Saat ini ${state.profile.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg • Target ${state.profile.targetWeightKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.of(context).textSecondary,
+                          );
+                        }
+                      },
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.monitor_weight_outlined,
+                              color: c.primary,
+                              size: 22,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.of(context).primaryLight,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        weightDiffText,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.of(context).primary,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Berat badan',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: c.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${_formatDecimal(currentWeight)} kg menuju ${_formatDecimal(targetWeight)} kg',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      color: c.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              weightStatus,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                                color: c.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: c.textSecondary,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 24),
 
-            // Pintasan Rekomendasi & Meal Planner
-            Row(
-              children: [
-                Expanded(
-                  child: _ShortcutCard(
-                    icon: Icons.restaurant_menu_rounded,
-                    iconBg: AppColors.of(context).carbsLight,
-                    iconColor: AppColors.of(context).carbsOrange,
-                    title: 'Rekomendasi',
-                    subtitle: 'Menu sehat',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const FoodRecommendationScreen(),
-                        ),
-                      );
-                    },
+              // Pintasan perencanaan: ikon di atas agar judul 100% lebar kartu dan tidak pernah terpotong
+              _SectionHeading(title: 'Perencanaan Makan'),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.restaurant_menu_rounded,
+                      iconColor: c.carbsOrange,
+                      title: 'Rekomendasi',
+                      subtitle: 'Menu sesuai target',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const FoodRecommendationScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _ShortcutCard(
-                    icon: Icons.calendar_today_rounded,
-                    iconBg: AppColors.of(context).primaryLight,
-                    iconColor: AppColors.of(context).primary,
-                    title: 'Meal Planner',
-                    subtitle: 'Rencana menu',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MealPlannerScreen(),
-                        ),
-                      );
-                    },
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.calendar_today_rounded,
+                      iconColor: c.primary,
+                      title: 'Meal Planner',
+                      subtitle: 'Rencana harian',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MealPlannerScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
 }
 
-class _MacroCard extends StatelessWidget {
+class _ProfileAvatar extends StatelessWidget {
+  final String? photoUrl;
+  final String firstName;
+
+  const _ProfileAvatar({required this.photoUrl, required this.firstName});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final String initial =
+        firstName.isNotEmpty ? firstName[0].toUpperCase() : 'U';
+    return Container(
+      width: 42,
+      height: 42,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.primaryLight,
+        shape: BoxShape.circle,
+        border: Border.all(color: c.primaryBorder),
+      ),
+      child: (photoUrl != null && photoUrl!.isNotEmpty)
+          ? Image.network(
+              photoUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Center(
+                child: Text(
+                  initial,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: c.primary,
+                  ),
+                ),
+              ),
+            )
+          : Center(
+              child: Text(
+                initial,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: c.primary,
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  final String title;
+
+  const _SectionHeading({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.of(context).textSecondary,
+      ),
+    );
+  }
+}
+
+class _MacroMetric extends StatelessWidget {
   final String label;
   final int current;
   final int target;
   final Color color;
 
-  const _MacroCard({
+  const _MacroMetric({
     required this.label,
     required this.current,
     required this.target,
@@ -650,60 +709,60 @@ class _MacroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double progress = target > 0 ? (current / target).clamp(0.0, 1.0) : 0;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).background,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
+    final c = AppColors.of(context);
+    final double progress =
+        target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: color,
           ),
-          const SizedBox(height: 4),
-          Text(
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
             '$current / $target g',
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: AppColors.of(context).textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: c.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              backgroundColor: AppColors.of(context).border,
-              valueColor: AlwaysStoppedAnimation<Color>(color),
-            ),
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 4,
+            backgroundColor: c.border,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _ShortcutCard extends StatelessWidget {
+class _ShortcutTile extends StatelessWidget {
   final IconData icon;
-  final Color iconBg;
   final Color iconColor;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
-  const _ShortcutCard({
+  const _ShortcutTile({
     required this.icon,
-    required this.iconBg,
     required this.iconColor,
     required this.title,
     required this.subtitle,
@@ -712,51 +771,55 @@ class _ShortcutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.of(context).surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.of(context).border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: iconBg,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final c = AppColors.of(context);
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: c.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.of(context).textPrimary,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.of(context).textSecondary,
-                    ),
+                  Icon(icon, color: iconColor, size: 22),
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: c.textSecondary,
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: c.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: c.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
