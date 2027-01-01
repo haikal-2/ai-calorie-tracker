@@ -104,7 +104,31 @@ Semua file tersimpan di folder `play_store_listing/`:
 | **Screenshot 5** | `play_store_listing/05_progres_berat_badan.png` | `1080 × 1920 px` PNG |
 | **Screenshot 6** | `play_store_listing/06_meal_planner_harian.png` | `1080 × 1920 px` PNG |
 
-*(Folder `play_store_listing/raw/` berisi tangkapan layar asli mentah dari widget Flutter, tidak perlu diunggah ke Play Console).*
+*(Folder `play_store_listing/raw/` jika ada tidak perlu diunggah ke Play Console).*
+
+### Aset Tablet 7 inci (`play_store_listing/tablet_7inch/`, `1200 × 1920 px`)
+| Slot | File |
+|---|---|
+| 1 | `play_store_listing/tablet_7inch/01_ringkasan_kalori_tablet7_dark.png` |
+| 2 | `play_store_listing/tablet_7inch/02_mode_terang_tablet7.png` |
+| 3 | `play_store_listing/tablet_7inch/03_jurnal_makanan_tablet7.png` |
+| 4 | `play_store_listing/tablet_7inch/04_progres_berat_tablet7.png` |
+
+### Aset Tablet 10 inci (`play_store_listing/tablet_10inch/`, `1600 × 2560 px`)
+| Slot | File |
+|---|---|
+| 1 | `play_store_listing/tablet_10inch/01_ringkasan_kalori_tablet10_dark.png` |
+| 2 | `play_store_listing/tablet_10inch/02_jurnal_makanan_tablet10.png` |
+| 3 | `play_store_listing/tablet_10inch/03_air_minum_tablet10_dark.png` |
+| 4 | `play_store_listing/tablet_10inch/04_meal_planner_tablet10_dark.png` |
+
+### Aset Perangkat Foldable (`play_store_listing/foldable/`, `1800 × 2160 px`)
+| Slot | File |
+|---|---|
+| 1 | `play_store_listing/foldable/01_ringkasan_kalori_foldable_dark.png` |
+| 2 | `play_store_listing/foldable/02_mode_terang_foldable.png` |
+| 3 | `play_store_listing/foldable/03_jurnal_makanan_foldable.png` |
+| 4 | `play_store_listing/foldable/04_progres_berat_foldable.png` |
 
 ---
 
